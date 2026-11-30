@@ -35,7 +35,7 @@ src/shooter/
 ├─ __init__.py   … 入口。Game を作って run() するだけ
 ├─ settings.py   … 定数（数字）置き場
 ├─ game.py       … Game：ゲームループと全体の管理（監督）
-├─ scenes.py     … Scene / PlayScene / GameOverScene：場面
+├─ scenes.py     … Scene / TitleScene / PlayScene / GameOverScene：場面
 ├─ player.py     … Player：自機
 ├─ bullet.py     … Bullet：弾
 └─ enemy.py      … Enemy：敵
@@ -66,18 +66,21 @@ src/shooter/
 
 | 場面 | 何をする | 次の場面へ |
 |---|---|---|
+| `TitleScene` | ゲーム名と PRESS SPACE を出す。`update` は書かない。ゲームはここから始まる | スペース → 新しい `PlayScene` |
 | `PlayScene` | 遊ぶ。スペースで撃つ | 敵にぶつかる → `GameOverScene` |
 | `GameOverScene` | 止まった遊ぶ画面の上に GAME OVER。`update` は書かない（止まる） | R キー → 新しい `PlayScene` |
 
 ```
-PlayScene ──（敵にぶつかる）──▶ GameOverScene ──（R）──▶ 新しい PlayScene
+TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつかる）──▶ GameOverScene ──（R）──▶ 新しい PlayScene
 ```
+
+- `TitleScene` は自分で背景を塗る。`GameOverScene` は `PlayScene` の絵の上に重ねるので塗らないが、タイトルは下に何もないため
 
 - 場面を切りかえるのは、その場面自身（いつ終わるかを一番よく知っているから）
 - リトライは新しい `PlayScene` を作るだけ。`__init__` で全部が最初の状態になるので、`reset()` はいらない
 - `GameOverScene` は止まった `PlayScene` を覚えておき、その `draw` を呼んでから GAME OVER を重ねる
 - `flip` は Game で 1 回だけ。場面の `draw` に書くと、重ねて描く途中の画面が見えてチカチカする
-- 3 つのクラスは `scenes.py` 1 つにまとめる。お互いを使うので、ファイルを分けると循環 import になる
+- 場面のクラスは `scenes.py` 1 つにまとめる。お互いを使うので、ファイルを分けると循環 import になる
 
 ### キャラの管理（Sprite Group）
 
@@ -105,6 +108,7 @@ PlayScene ──（敵にぶつかる）──▶ GameOverScene ──（R）─
 3. 敵を出す
 4. 当たり判定とスコア
 5. ゲームオーバーとリトライ（ここでシーン管理を導入）
+6. タイトル画面（`TitleScene` を足す）
 
 ## 6. 後で決めること
 
@@ -112,5 +116,5 @@ PlayScene ──（敵にぶつかる）──▶ GameOverScene ──（R）─
 - 弾の連射間隔
 - スコアの点数
 - 画像・音
-- タイトル画面（作るなら `TitleScene` を足す）
+- ゲームオーバーの後にタイトルへ戻すか（今は R で `PlayScene` に戻る）
 - ゲームオーバー画面の見た目（今は GAME OVER の文字だけ。最終スコアや「R でリトライ」の案内を出すか）
