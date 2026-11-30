@@ -2,7 +2,7 @@
 
 import pygame
 
-from .scenes import PlayScene
+from .scenes import TitleScene
 from .settings import (
     FPS,
     SCREEN_HEIGHT,
@@ -18,7 +18,7 @@ class Game:
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         self.clock = pygame.time.Clock()
         self.running = True
-        self.scene = PlayScene(self)
+        self.scene = TitleScene(self)
 
     def change_scene(self, scene):
         self.scene = scene

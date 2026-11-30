@@ -14,6 +14,12 @@ from .settings import (
     SCORE_COLOR,
     SCORE_FONT_SIZE,
     SCORE_POS,
+    START_COLOR,
+    START_FONT_SIZE,
+    START_OFFSET_Y,
+    TITLE,
+    TITLE_COLOR,
+    TITLE_FONT_SIZE,
 )
 
 
@@ -90,3 +96,28 @@ class GameOverScene(Scene):
         text = self.font.render("GAME OVER", True, GAME_OVER_COLOR)
         text_rect = text.get_rect(center=screen.get_rect().center)
         screen.blit(text, text_rect)
+
+
+class TitleScene(Scene):
+    def __init__(self, game):
+        super().__init__(game)
+        self.title_font = pygame.font.Font(None, TITLE_FONT_SIZE)
+        self.start_font = pygame.font.Font(None, START_FONT_SIZE)
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            self.game.change_scene(PlayScene(self.game))
+
+    def draw(self, screen):
+        screen.fill(BG_COLOR)
+        center = screen.get_rect().center
+
+        title_image = self.title_font.render(TITLE, True, TITLE_COLOR)
+        title_rect = title_image.get_rect(center=center)
+        screen.blit(title_image, title_rect)
+
+        start_image = self.start_font.render("PRESS SPACE", True, START_COLOR)
+        start_rect = start_image.get_rect(
+            center=(center[0], center[1] + START_OFFSET_Y)
+        )
+        screen.blit(start_image, start_rect)
