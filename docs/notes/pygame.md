@@ -453,4 +453,5 @@ pygame.sprite.spritecollideany(self.player, self.enemies, pygame.sprite.collide_
 丸い敵（40×40 の円）と四角い自機の角だけが重なる配置で試した結果（pygame 2.6.1）：rect → 当たり、collide_mask → 当たらない。
 
 - collide_mask を使うには、image を透明が使える形（`pygame.Surface(大きさ, pygame.SRCALPHA)`）で作る
+- 四角から画像に差し替えても、判定のコード（`groupcollide` など）は書き直さなくてよい。判定は rect を見ていて、rect は `image.get_rect()` で作り直されるだけだから。ただし画像の周りに透明な余白があると、その余白も四角に含まれ「見た目は離れているのに当たる」ことがある。そのときは上の円・マスクや、rect を縮める方法で調整する
 - シューティングでは、わざと当たり判定を絵より小さくすることも多い（自機がぎりぎりで避けられて気持ちいい）。`rect.inflate(-10, -10)` で上下左右を 5 ずつ縮めた四角が作れる
