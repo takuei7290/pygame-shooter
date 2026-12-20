@@ -2,8 +2,8 @@
 
 import pygame
 
+from .image import load_image
 from .settings import (
-    ASSETS_DIR,
     PLAYER_BOTTOM_MARGIN,
     PLAYER_HEIGHT,
     PLAYER_SPEED,
@@ -14,8 +14,7 @@ from .settings import (
 class Player(pygame.sprite.Sprite):
     def __init__(self, bounds):
         super().__init__()
-        image = pygame.image.load(ASSETS_DIR / "player.png").convert_alpha()
-        self.image = pygame.transform.scale(image, (PLAYER_WIDTH, PLAYER_HEIGHT))
+        self.image = load_image("player.png", (PLAYER_WIDTH, PLAYER_HEIGHT))
         self.rect = self.image.get_rect(
             midbottom=(bounds.centerx, bounds.bottom - PLAYER_BOTTOM_MARGIN)
         )
