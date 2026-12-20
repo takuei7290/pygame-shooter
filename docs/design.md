@@ -11,7 +11,7 @@
 | 自機 | 矢印キーで移動、スペースで弾を撃つ |
 | 敵 | 上から出てきて下に進む。弾が当たると消えてスコア加算 |
 | 終了条件 | 敵にぶつかったらゲームオーバー。R キーで最初からやり直す |
-| 見た目 | 最初は色付きの四角。画像は後で差し替える |
+| 見た目 | 画像（`assets/`）。読み込みは `load_image` で 1 回だけ |
 
 ## 2. ゲームループ
 
@@ -38,11 +38,14 @@ src/shooter/
 ├─ scenes.py     … Scene / TitleScene / PlayScene / GameOverScene：場面
 ├─ player.py     … Player：自機
 ├─ bullet.py     … Bullet：弾
-└─ enemy.py      … Enemy：敵
+├─ enemy.py      … Enemy：敵
+├─ image.py      … load_image()：画像を読む（同じ画像は 1 回だけ読む）
+└─ assets/       … 画像素材（Kenney「Space Shooter Redux」、CC0）
 ```
 
 - Player / Bullet / Enemy は `pygame.sprite.Sprite` を継承し、
   `__init__`（image と rect を用意）と `update(dt)`（自分で動く）を持つ
+- image は `load_image(ファイル名, 大きさ)` で用意する。`functools.cache` で、同じ画像は最初の 1 回だけ読んで全員で使い回す
 - PlayScene は全員に `update(dt)` を呼び、全員を描くだけ。キャラの動き方は知らない
 
 ### シーン（場面）
@@ -109,12 +112,13 @@ TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつか�
 4. 当たり判定とスコア
 5. ゲームオーバーとリトライ（ここでシーン管理を導入）
 6. タイトル画面（`TitleScene` を足す）
+7. 画像に差し替える（`image.py` を足す）
 
 ## 6. 後で決めること
 
 - 敵の出現パターン・速さ・数
 - 弾の連射間隔
 - スコアの点数
-- 画像・音
+- 音
 - ゲームオーバーの後にタイトルへ戻すか（今は R で `PlayScene` に戻る）
 - ゲームオーバー画面の見た目（今は GAME OVER の文字だけ。最終スコアや「R でリトライ」の案内を出すか）

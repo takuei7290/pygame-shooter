@@ -4,8 +4,8 @@ import random
 
 import pygame
 
+from .image import load_image
 from .settings import (
-    ENEMY_COLOR,
     ENEMY_HEIGHT,
     ENEMY_SPEED,
     ENEMY_WIDTH,
@@ -15,8 +15,7 @@ from .settings import (
 class Enemy(pygame.sprite.Sprite):
     def __init__(self, bounds):
         super().__init__()
-        self.image = pygame.Surface((ENEMY_WIDTH, ENEMY_HEIGHT))
-        self.image.fill(ENEMY_COLOR)
+        self.image = load_image("enemy.png", (ENEMY_WIDTH, ENEMY_HEIGHT))
         x = random.randint(0, bounds.width - ENEMY_WIDTH)
         self.rect = self.image.get_rect(left=x, bottom=bounds.top)
         self.pos = pygame.Vector2(self.rect.center)
