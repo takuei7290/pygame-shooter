@@ -9,6 +9,7 @@ from .settings import (
     BG_COLOR,
     ENEMY_SCORE,
     ENEMY_SPAWN_INTERVAL,
+    FIRE_INTERVAL,
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
     SCORE_COLOR,
@@ -46,12 +47,9 @@ class PlayScene(Scene):
         self.all_sprites.add(self.player)
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.fire_timer = 0
         self.spawn_timer = 0
         self.score = 0
-
-    def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
-            self.shoot()
 
     def shoot(self):
         bullet = Bullet(self.player.rect.midtop)
@@ -68,6 +66,11 @@ class PlayScene(Scene):
         if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
             self.spawn_enemy()
             self.spawn_timer -= ENEMY_SPAWN_INTERVAL
+        self.fire_timer -= dt
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_SPACE] and self.fire_timer <= 0:
+            self.shoot()
+            self.fire_timer = FIRE_INTERVAL
         self.all_sprites.update(dt)
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * ENEMY_SCORE
