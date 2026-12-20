@@ -6,6 +6,7 @@
 
 - [複数行のコメントと docstring](#複数行のコメントと-docstring)
 - [pathlib.Path（ファイルの場所を扱う）](#pathlibpathファイルの場所を扱う)
+- [functools.cache（同じ引数なら前の結果を返す）](#functoolscache同じ引数なら前の結果を返す)
 
 ---
 
@@ -56,3 +57,26 @@ pygame.image.load(ASSETS_DIR / "player.png")    # pygame は Path をそのま�
 - `"assets/player.png"` のような文字列だけの指定（相対パス）は、**起動したフォルダ**（`Path.cwd()`）から探す。別のフォルダで起動すると見つからない。`__file__` を基準にすれば、どこで起動しても同じ場所を指す
 - `/` は割り算ではなく、Path 用に「つなぐ」意味が決められている。Mac と Windows で区切り文字が違っても自動で合わせてくれる
 - 2 つ上がりたいときは `.parent.parent`
+
+---
+
+## functools.cache（同じ引数なら前の結果を返す）
+
+**関数の上に `@cache` と書くと、同じ引数で 2 回目以降に呼ばれたとき、中身を実行せずに前回の結果をそのまま返す。**
+
+```python
+from functools import cache
+
+@cache
+def load_image(name, size):
+    ...  # 重い処理（ファイルを読むなど）
+
+load_image("enemy.png", (44, 40))  # 1 回目：中身を実行して結果を覚える
+load_image("enemy.png", (44, 40))  # 2 回目：覚えた結果を返す（中身は動かない）
+load_image("bullet.png", (5, 32))  # 引数が違う：中身を実行
+```
+
+- `@○○` を関数の上に書く書き方を **デコレーター** という。関数に機能を足す「飾り」
+- 返ってくるのは 1 回目と **同じもの**（コピーではない）。`is` で比べると `True`
+- 引数はタプル・文字列・数字のような「変わらない値」にする。リスト `[44, 40]` を渡すと `TypeError: unhashable type: 'list'`（タプル `(44, 40)` なら OK）
+- 結果を覚えるので、毎回違う結果がほしい関数（乱数など）には使わない
