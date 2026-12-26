@@ -6,6 +6,7 @@ import pygame
 
 from .image import load_image
 from .settings import (
+    ENEMY_AIMED_RATE,
     ENEMY_FIRE_DELAY,
     ENEMY_FIRE_INTERVAL,
     ENEMY_HEIGHT,
@@ -23,6 +24,7 @@ class Enemy(pygame.sprite.Sprite):
         self.pos = pygame.Vector2(self.rect.center)
         self.bounds = bounds
         self.fire_timer = ENEMY_FIRE_DELAY
+        self.aimed = random.random() < ENEMY_AIMED_RATE
 
     def update(self, dt):
         self.pos.y += ENEMY_SPEED * dt

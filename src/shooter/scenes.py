@@ -8,6 +8,7 @@ from .enemy_bullet import EnemyBullet
 from .player import Player
 from .settings import (
     BG_COLOR,
+    ENEMY_AIMED_BULLET_SPEED,
     ENEMY_BULLET_SPEED,
     ENEMY_SCORE,
     ENEMY_SPAWN_INTERVAL,
@@ -60,8 +61,15 @@ class PlayScene(Scene):
         self.bullets.add(bullet)
 
     def enemy_shoot(self, enemy):
+        velocity = (0, ENEMY_BULLET_SPEED)
+        if enemy.aimed:
+            direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(
+                enemy.rect.center
+            )
+            if direction.length() > 0:
+                velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
         bullet = EnemyBullet(
-            enemy.rect.midbottom, (0, ENEMY_BULLET_SPEED), self.game.screen.get_rect()
+            enemy.rect.midbottom, velocity, self.game.screen.get_rect()
         )
         self.all_sprites.add(bullet)
         self.enemy_bullets.add(bullet)
