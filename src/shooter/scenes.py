@@ -5,11 +5,16 @@ import pygame
 from .bullet import Bullet
 from .enemy import Enemy
 from .enemy_bullet import EnemyBullet
+from .image import load_image
 from .player import Player
 from .settings import (
     BG_COLOR,
+    ENEMY_AIMED_BULLET_HEIGHT,
     ENEMY_AIMED_BULLET_SPEED,
+    ENEMY_AIMED_BULLET_WIDTH,
+    ENEMY_BULLET_HEIGHT,
     ENEMY_BULLET_SPEED,
+    ENEMY_BULLET_WIDTH,
     ENEMY_SCORE,
     ENEMY_SPAWN_INTERVAL,
     FIRE_INTERVAL,
@@ -62,14 +67,21 @@ class PlayScene(Scene):
 
     def enemy_shoot(self, enemy):
         velocity = (0, ENEMY_BULLET_SPEED)
+        image = load_image(
+            "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
+        )
         if enemy.aimed:
             direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(
                 enemy.rect.center
             )
             if direction.length() > 0:
                 velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
+                image = load_image(
+                    "aimed_bullet.png",
+                    (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
+                )
         bullet = EnemyBullet(
-            enemy.rect.midbottom, velocity, self.game.screen.get_rect()
+            enemy.rect.midbottom, velocity, image, self.game.screen.get_rect()
         )
         self.all_sprites.add(bullet)
         self.enemy_bullets.add(bullet)

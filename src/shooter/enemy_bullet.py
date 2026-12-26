@@ -2,16 +2,11 @@
 
 import pygame
 
-from .image import load_image
-from .settings import ENEMY_BULLET_HEIGHT, ENEMY_BULLET_WIDTH
-
 
 class EnemyBullet(pygame.sprite.Sprite):
-    def __init__(self, pos, velocity, bounds):
+    def __init__(self, pos, velocity, image, bounds):
         super().__init__()
-        self.image = load_image(
-            "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
-        )
+        self.image = image
         self.rect = self.image.get_rect(center=pos)
         self.pos = pygame.Vector2(self.rect.center)
         self.velocity = pygame.Vector2(velocity)
