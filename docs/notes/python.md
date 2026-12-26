@@ -7,6 +7,7 @@
 - [複数行のコメントと docstring](#複数行のコメントと-docstring)
 - [pathlib.Path（ファイルの場所を扱う）](#pathlibpathファイルの場所を扱う)
 - [functools.cache（同じ引数なら前の結果を返す）](#functoolscache同じ引数なら前の結果を返す)
+- [比較の式はそのまま True / False になる](#比較の式はそのまま-true--false-になる)
 
 ---
 
@@ -80,3 +81,25 @@ load_image("bullet.png", (5, 32))  # 引数が違う：中身を実行
 - 返ってくるのは 1 回目と **同じもの**（コピーではない）。`is` で比べると `True`
 - 引数はタプル・文字列・数字のような「変わらない値」にする。リスト `[44, 40]` を渡すと `TypeError: unhashable type: 'list'`（タプル `(44, 40)` なら OK）
 - 結果を覚えるので、毎回違う結果がほしい関数（乱数など）には使わない
+
+---
+
+## 比較の式はそのまま True / False になる
+
+**`x <= 0` のような比較は、それ自体が `True` か `False` という値になる。True / False を返す関数は、`if` で分けずに `return 比較` と 1 行で書ける。**
+
+```python
+# 長い書き方
+def can_fire(self):
+    if self.fire_timer <= 0:
+        return True
+    else:
+        return False
+
+# 短い書き方（同じ意味）
+def can_fire(self):
+    return self.fire_timer <= 0
+```
+
+- `if` の行の最後には `:` が必要。忘れると `Expected ':'` のエラーになる
+- `if ...: return True` だけで `else` を書かないと、条件が外れたときは何も返さず `None` になる。`if` で調べると `None` は False 扱いなので動いてしまうが、読む人が混乱するので避ける

@@ -9,8 +9,8 @@
 |---|---|
 | 画面 | 縦長 600×800 |
 | 自機 | 矢印キーで移動、スペース押しっぱなしで一定間隔（`FIRE_INTERVAL`）ごとに弾を撃つ |
-| 敵 | 上から出てきて下に進む。弾が当たると消えてスコア加算 |
-| 終了条件 | 敵にぶつかったらゲームオーバー。R キーで最初からやり直す |
+| 敵 | 上から出てきて下に進み、一定間隔で弾を撃つ（3 割の敵は自機を狙う速い弾）。自機の弾が当たると消えてスコア加算 |
+| 終了条件 | 敵か敵の弾にぶつかったらゲームオーバー。R キーで最初からやり直す |
 | 見た目 | 画像（`assets/`）。読み込みは `load_image` で 1 回だけ |
 
 ## 2. ゲームループ
@@ -39,13 +39,15 @@ src/shooter/
 ├─ player.py     … Player：自機
 ├─ bullet.py     … Bullet：弾
 ├─ enemy.py      … Enemy：敵
+├─ enemy_bullet.py … EnemyBullet：敵の弾
 ├─ image.py      … load_image()：画像を読む（同じ画像は 1 回だけ読む）
 └─ assets/       … 画像素材（Kenney「Space Shooter Redux」、CC0）
 ```
 
-- Player / Bullet / Enemy は `pygame.sprite.Sprite` を継承し、
+- Player / Bullet / Enemy / EnemyBullet は `pygame.sprite.Sprite` を継承し、
   `__init__`（image と rect を用意）と `update(dt)`（自分で動く）を持つ
 - image は `load_image(ファイル名, 大きさ)` で用意する。`functools.cache` で、同じ画像は最初の 1 回だけ読んで全員で使い回す
+- EnemyBullet は向きと速さ（`velocity`）と見た目（`image`）を外から受け取り、そのとおりに飛ぶだけ。まっすぐか狙うか・どの見た目かは撃つ側（PlayScene）が決める。パリィで跳ね返すときも velocity を変えるだけで済む
 - PlayScene は全員に `update(dt)` を呼び、全員を描くだけ。キャラの動き方は知らない
 
 ### シーン（場面）
@@ -70,11 +72,11 @@ src/shooter/
 | 場面 | 何をする | 次の場面へ |
 |---|---|---|
 | `TitleScene` | ゲーム名と PRESS SPACE を出す。`update` は書かない。ゲームはここから始まる | スペース → 新しい `PlayScene` |
-| `PlayScene` | 遊ぶ。スペース押しっぱなしで撃つ（`update` で見るので `handle_event` は書かない） | 敵にぶつかる → `GameOverScene` |
+| `PlayScene` | 遊ぶ。スペース押しっぱなしで撃つ（`update` で見るので `handle_event` は書かない） | 敵か敵の弾にぶつかる → `GameOverScene` |
 | `GameOverScene` | 止まった遊ぶ画面の上に GAME OVER。`update` は書かない（止まる） | R キー → 新しい `PlayScene` |
 
 ```
-TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつかる）──▶ GameOverScene ──（R）──▶ 新しい PlayScene
+TitleScene ──（スペース）──▶ PlayScene ──（敵か敵の弾にぶつかる）──▶ GameOverScene ──（R）──▶ 新しい PlayScene
 ```
 
 - `TitleScene` は自分で背景を塗る。`GameOverScene` は `PlayScene` の絵の上に重ねるので塗らないが、タイトルは下に何もないため
@@ -94,6 +96,7 @@ TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつか�
 | `all_sprites` | 全キャラ。まとめて update・描画する |
 | `bullets` | 弾だけ。当たり判定用 |
 | `enemies` | 敵だけ。当たり判定用 |
+| `enemy_bullets` | 敵の弾だけ。自機との当たり判定用 |
 
 ## 4. ルール
 
@@ -102,6 +105,7 @@ TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつか�
   - `dt = clock.tick(FPS) / 1000`
 - キャラは自分の動きだけを担当し、他のキャラのことは知らない
 - キャラ同士の関係（当たり判定・スコア）は PlayScene が担当する
+- 敵が撃つときは、「撃てる？」（`can_fire`）と「撃ったよ」（`reload`）は敵が答え、弾を作ってグループに入れるのは PlayScene
 - 画面の種類ごとの違いは `if` で分けずに、シーンのクラスで分ける
 - 1 回押したときの入力は `handle_event`（KEYDOWN）、押している間ずっと続く入力は `update` で `key.get_pressed()` を見る
 
@@ -115,10 +119,10 @@ TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつか�
 6. タイトル画面（`TitleScene` を足す）
 7. 画像に差し替える（`image.py` を足す）
 8. 押しっぱなしで連射する（連射間隔）
+9. 敵が弾を撃つ（通常弾・狙い弾。`enemy_bullet.py` を足す）
 
 ここから先は予定（詳しくは「7. パリィとボス戦」）。
 
-9. 敵が弾を撃つ（通常弾・狙い弾）
 10. ライフ制（数回まで被弾してよい）
 11. パリィ（自機の周りの円に入った敵の弾を跳ね返す）
 12. コンボとゲージ（パリィの積み上げのごほうび）
@@ -177,6 +181,9 @@ TitleScene ──（スペース）──▶ PlayScene ──（敵にぶつか�
 | パリィ不可弾 | 色・形が違う（トゲ付きなど） | 普通 | できない（弾こうとすると被弾） | 見分けて避ける |
 
 最初は通常弾と狙い弾の 2 種類で、パリィが気持ちいいか確かめる。
+
+- 通常弾：赤い細長いレーザー（6×25）、速さ 300、まっすぐ下（Step 9 で作った）
+- 狙い弾：青い丸（16×15）、速さ 450、自機の方向（Step 9 で作った）。丸いので向きを気にしなくてよく、パリィの円とも相性がいい
 
 ### 読み合いを成り立たせるルール
 
