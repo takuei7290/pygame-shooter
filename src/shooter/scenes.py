@@ -4,9 +4,11 @@ import pygame
 
 from .bullet import Bullet
 from .enemy import Enemy
+from .enemy_bullet import EnemyBullet
 from .player import Player
 from .settings import (
     BG_COLOR,
+    ENEMY_BULLET_SPEED,
     ENEMY_SCORE,
     ENEMY_SPAWN_INTERVAL,
     FIRE_INTERVAL,
@@ -47,6 +49,7 @@ class PlayScene(Scene):
         self.all_sprites.add(self.player)
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.enemy_bullets = pygame.sprite.Group()
         self.fire_timer = 0
         self.spawn_timer = 0
         self.score = 0
@@ -55,6 +58,14 @@ class PlayScene(Scene):
         bullet = Bullet(self.player.rect.midtop)
         self.all_sprites.add(bullet)
         self.bullets.add(bullet)
+
+    def enemy_shoot(self, enemy):
+        bullet = EnemyBullet(
+            enemy.rect.midbottom, (0, ENEMY_BULLET_SPEED), self.game.screen.get_rect()
+        )
+        self.all_sprites.add(bullet)
+        self.enemy_bullets.add(bullet)
+        enemy.reload()
 
     def spawn_enemy(self):
         enemy = Enemy(self.game.screen.get_rect())
@@ -72,9 +83,14 @@ class PlayScene(Scene):
             self.shoot()
             self.fire_timer = FIRE_INTERVAL
         self.all_sprites.update(dt)
+        for enemy in self.enemies:
+            if enemy.can_fire():
+                self.enemy_shoot(enemy)
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * ENEMY_SCORE
-        if pygame.sprite.spritecollideany(self.player, self.enemies):
+        if pygame.sprite.spritecollideany(
+            self.player, self.enemies
+        ) or pygame.sprite.spritecollideany(self.player, self.enemy_bullets):
             self.game.change_scene(GameOverScene(self.game, self))
 
     def draw(self, screen):
