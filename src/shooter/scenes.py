@@ -20,6 +20,7 @@ from .settings import (
     FIRE_INTERVAL,
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
+    LIVES_POS,
     SCORE_COLOR,
     SCORE_FONT_SIZE,
     SCORE_POS,
@@ -108,16 +109,23 @@ class PlayScene(Scene):
                 self.enemy_shoot(enemy)
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * ENEMY_SCORE
-        if pygame.sprite.spritecollideany(
-            self.player, self.enemies
-        ) or pygame.sprite.spritecollideany(self.player, self.enemy_bullets):
-            self.game.change_scene(GameOverScene(self.game, self))
+        if not self.player.is_invincible():
+            hit_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
+            hit_bullets = pygame.sprite.spritecollide(
+                self.player, self.enemy_bullets, True
+            )
+            if hit_enemies or hit_bullets:
+                self.player.hit()
+                if self.player.lives <= 0:
+                    self.game.change_scene(GameOverScene(self.game, self))
 
     def draw(self, screen):
         screen.fill(BG_COLOR)
         self.all_sprites.draw(screen)
         score_image = self.font.render(f"SCORE: {self.score}", True, SCORE_COLOR)
         screen.blit(score_image, SCORE_POS)
+        lives_image = self.font.render(f"LIVES: {self.player.lives}", True, SCORE_COLOR)
+        screen.blit(lives_image, LIVES_POS)
 
 
 class GameOverScene(Scene):

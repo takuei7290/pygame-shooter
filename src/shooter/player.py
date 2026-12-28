@@ -6,6 +6,8 @@ from .image import load_image
 from .settings import (
     PLAYER_BOTTOM_MARGIN,
     PLAYER_HEIGHT,
+    PLAYER_INVINCIBLE_TIME,
+    PLAYER_LIVES,
     PLAYER_SPEED,
     PLAYER_WIDTH,
 )
@@ -20,6 +22,8 @@ class Player(pygame.sprite.Sprite):
         )
         self.pos = pygame.Vector2(self.rect.center)
         self.bounds = bounds
+        self.lives = PLAYER_LIVES
+        self.invincible_timer = 0  # 最初は無敵ではない
 
     def update(self, dt):
         keys = pygame.key.get_pressed()
@@ -40,3 +44,11 @@ class Player(pygame.sprite.Sprite):
         self.rect.clamp_ip(self.bounds)
         if self.rect.center != before:
             self.pos = pygame.Vector2(self.rect.center)
+        self.invincible_timer -= dt
+
+    def is_invincible(self):
+        return self.invincible_timer > 0
+
+    def hit(self):
+        self.lives -= 1
+        self.invincible_timer = PLAYER_INVINCIBLE_TIME
