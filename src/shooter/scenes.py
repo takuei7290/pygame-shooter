@@ -21,6 +21,9 @@ from .settings import (
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
     LIVES_POS,
+    PARRY_COLOR,
+    PARRY_RADIUS,
+    REFLECT_SPEED,
     SCORE_COLOR,
     SCORE_FONT_SIZE,
     SCORE_POS,
@@ -93,6 +96,10 @@ class PlayScene(Scene):
         self.all_sprites.add(enemy)
         self.enemies.add(enemy)
 
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_z:
+            self.player.try_parry()
+
     def update(self, dt):
         self.spawn_timer += dt
         if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
@@ -107,6 +114,14 @@ class PlayScene(Scene):
         for enemy in self.enemies:
             if enemy.can_fire():
                 self.enemy_shoot(enemy)
+        if self.player.is_parrying():
+            center = pygame.Vector2(self.player.rect.center)
+            for bullet in self.enemy_bullets:
+                if center.distance_to(bullet.rect.center) <= PARRY_RADIUS:
+                    self.enemy_bullets.remove(bullet)
+                    self.bullets.add(bullet)
+                    bullet.velocity = pygame.Vector2(0, -REFLECT_SPEED)
+                    self.player.parry_success()
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
         self.score += len(hits) * ENEMY_SCORE
         if not self.player.is_invincible():
@@ -126,6 +141,10 @@ class PlayScene(Scene):
         screen.blit(score_image, SCORE_POS)
         lives_image = self.font.render(f"LIVES: {self.player.lives}", True, SCORE_COLOR)
         screen.blit(lives_image, LIVES_POS)
+        if self.player.is_parrying():
+            pygame.draw.circle(
+                screen, PARRY_COLOR, self.player.rect.center, PARRY_RADIUS, 2
+            )
 
 
 class GameOverScene(Scene):
