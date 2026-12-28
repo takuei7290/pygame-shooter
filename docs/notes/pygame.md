@@ -16,6 +16,7 @@
 - [斜め移動が速くなる問題と Vector2](#斜め移動が速くなる問題と-vector2)
 - [Rect は整数しか持てない（小数の移動がズレる）](#rect-は整数しか持てない小数の移動がズレる)
 - [当たり判定の形（四角・円・マスク）](#当たり判定の形四角円マスク)
+- [当たり判定の関数の使い分け（spritecollideany / spritecollide / groupcollide）](#当たり判定の関数の使い分けspritecollideany--spritecollide--groupcollide)
 - [連射間隔（押しっぱなしで撃ち続ける）](#連射間隔押しっぱなしで撃ち続ける)
 
 ---
@@ -456,6 +457,27 @@ pygame.sprite.spritecollideany(self.player, self.enemies, pygame.sprite.collide_
 - collide_mask を使うには、image を透明が使える形（`pygame.Surface(大きさ, pygame.SRCALPHA)`）で作る
 - 四角から画像に差し替えても、判定のコード（`groupcollide` など）は書き直さなくてよい。判定は rect を見ていて、rect は `image.get_rect()` で作り直されるだけだから。ただし画像の周りに透明な余白があると、その余白も四角に含まれ「見た目は離れているのに当たる」ことがある。そのときは上の円・マスクや、rect を縮める方法で調整する
 - シューティングでは、わざと当たり判定を絵より小さくすることも多い（自機がぎりぎりで避けられて気持ちいい）。`rect.inflate(-10, -10)` で上下左右を 5 ずつ縮めた四角が作れる
+
+---
+
+## 当たり判定の関数の使い分け（spritecollideany / spritecollide / groupcollide）
+
+**当たったかどうかを知りたいだけなら `spritecollideany`。当たったものを消したい、または数えたいなら `spritecollide`。グループ同士なら `groupcollide`。**
+
+| 関数 | 調べる組み合わせ | 返すもの | 当たったものを消す |
+|---|---|---|---|
+| `spritecollideany(sprite, group)` | 1 つ と グループ | 最初に当たった 1 つ（なければ `None`） | できない |
+| `spritecollide(sprite, group, dokill)` | 1 つ と グループ | 当たったものの **リスト**（なければ `[]`） | `dokill=True` で消える |
+| `groupcollide(g1, g2, kill1, kill2)` | グループ と グループ | `{g1 のもの: [当たった g2 のもの]}` の辞書 | それぞれ True/False で選ぶ |
+
+ライフ制では、当たった弾を消す必要がある。消さないと、無敵が切れた瞬間に同じ弾にまた当たってしまう。だから `spritecollide(..., True)` を使う。
+
+```python
+if not self.player.is_invincible():          # 無敵中は判定しない
+    hit = pygame.sprite.spritecollide(self.player, self.enemy_bullets, True)
+    if hit:                                   # 空のリスト [] は False 扱い
+        self.player.hit()
+```
 
 ---
 
