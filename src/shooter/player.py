@@ -4,6 +4,8 @@ import pygame
 
 from .image import load_image
 from .settings import (
+    PARRY_COOLDOWN,
+    PARRY_WINDOW,
     PLAYER_BLINK_INTERVAL,
     PLAYER_BOTTOM_MARGIN,
     PLAYER_HEIGHT,
@@ -29,6 +31,8 @@ class Player(pygame.sprite.Sprite):
         self.bounds = bounds
         self.lives = PLAYER_LIVES
         self.invincible_timer = 0  # 最初は無敵ではない
+        self.parry_timer = 0  # 最初はパリィしていない
+        self.parry_cooldown = 0  # 最初からパリィできる
 
     def update(self, dt):
         keys = pygame.key.get_pressed()
@@ -50,6 +54,8 @@ class Player(pygame.sprite.Sprite):
         if self.rect.center != before:
             self.pos = pygame.Vector2(self.rect.center)
         self.invincible_timer -= dt
+        self.parry_timer -= dt
+        self.parry_cooldown -= dt
         if (
             self.is_invincible()
             and int(self.invincible_timer / PLAYER_BLINK_INTERVAL) % 2 == 0
@@ -64,3 +70,16 @@ class Player(pygame.sprite.Sprite):
     def hit(self):
         self.lives -= 1
         self.invincible_timer = PLAYER_INVINCIBLE_TIME
+
+    def try_parry(self):
+        if self.parry_cooldown > 0:
+            return  # まだ待ち時間中なので何もしない
+        self.parry_timer = PARRY_WINDOW
+        self.parry_cooldown = PARRY_WINDOW + PARRY_COOLDOWN
+
+    def is_parrying(self):
+        return self.parry_timer > 0
+
+    def parry_success(self):
+        self.parry_cooldown = 0
+        self.parry_timer = PARRY_WINDOW
