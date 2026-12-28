@@ -55,3 +55,5 @@ class Enemy(pygame.sprite.Sprite):
         self.flash_timer = ENEMY_FLASH_TIME
         if self.hp <= 0:
             self.kill()
+            return True
+        return False

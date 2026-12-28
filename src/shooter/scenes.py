@@ -9,6 +9,7 @@ from .image import load_image
 from .player import Player
 from .settings import (
     BG_COLOR,
+    BULLET_DAMAGE,
     ENEMY_AIMED_BULLET_HEIGHT,
     ENEMY_AIMED_BULLET_SPEED,
     ENEMY_AIMED_BULLET_WIDTH,
@@ -23,6 +24,9 @@ from .settings import (
     LIVES_POS,
     PARRY_COLOR,
     PARRY_RADIUS,
+    REFLECT_BULLET_HEIGHT,
+    REFLECT_BULLET_WIDTH,
+    REFLECT_DAMAGE,
     REFLECT_SPEED,
     SCORE_COLOR,
     SCORE_FONT_SIZE,
@@ -60,6 +64,7 @@ class PlayScene(Scene):
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
         self.enemy_bullets = pygame.sprite.Group()
+        self.reflected_bullets = pygame.sprite.Group()
         self.fire_timer = 0
         self.spawn_timer = 0
         self.score = 0
@@ -119,11 +124,23 @@ class PlayScene(Scene):
             for bullet in self.enemy_bullets:
                 if center.distance_to(bullet.rect.center) <= PARRY_RADIUS:
                     self.enemy_bullets.remove(bullet)
-                    self.bullets.add(bullet)
+                    self.reflected_bullets.add(bullet)
                     bullet.velocity = pygame.Vector2(0, -REFLECT_SPEED)
+                    bullet.image = load_image(
+                        "reflect_bullet.png",
+                        (REFLECT_BULLET_WIDTH, REFLECT_BULLET_HEIGHT),
+                    )
                     self.player.parry_success()
-        hits = pygame.sprite.groupcollide(self.enemies, self.bullets, True, True)
-        self.score += len(hits) * ENEMY_SCORE
+        hits = pygame.sprite.groupcollide(self.enemies, self.bullets, False, True)
+        for enemy, bullets in hits.items():
+            if enemy.damage(BULLET_DAMAGE * len(bullets)):
+                self.score += ENEMY_SCORE
+        reflect_hits = pygame.sprite.groupcollide(
+            self.enemies, self.reflected_bullets, False, False
+        )
+        for enemy in reflect_hits:
+            if enemy.damage(REFLECT_DAMAGE):
+                self.score += ENEMY_SCORE
         if not self.player.is_invincible():
             hit_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
             hit_bullets = pygame.sprite.spritecollide(
