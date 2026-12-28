@@ -4,6 +4,7 @@ import pygame
 
 from .image import load_image
 from .settings import (
+    PLAYER_BLINK_INTERVAL,
     PLAYER_BOTTOM_MARGIN,
     PLAYER_HEIGHT,
     PLAYER_INVINCIBLE_TIME,
@@ -16,7 +17,11 @@ from .settings import (
 class Player(pygame.sprite.Sprite):
     def __init__(self, bounds):
         super().__init__()
-        self.image = load_image("player.png", (PLAYER_WIDTH, PLAYER_HEIGHT))
+        self.normal_image = load_image("player.png", (PLAYER_WIDTH, PLAYER_HEIGHT))
+        self.blank_image = pygame.Surface(
+            (PLAYER_WIDTH, PLAYER_HEIGHT), pygame.SRCALPHA
+        )
+        self.image = self.normal_image
         self.rect = self.image.get_rect(
             midbottom=(bounds.centerx, bounds.bottom - PLAYER_BOTTOM_MARGIN)
         )
@@ -45,6 +50,13 @@ class Player(pygame.sprite.Sprite):
         if self.rect.center != before:
             self.pos = pygame.Vector2(self.rect.center)
         self.invincible_timer -= dt
+        if (
+            self.is_invincible()
+            and int(self.invincible_timer / PLAYER_BLINK_INTERVAL) % 2 == 0
+        ):
+            self.image = self.blank_image
+        else:
+            self.image = self.normal_image
 
     def is_invincible(self):
         return self.invincible_timer > 0
