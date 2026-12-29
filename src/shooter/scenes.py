@@ -2,6 +2,7 @@
 
 import pygame
 
+from . import controls
 from .bullet import Bullet
 from .enemy import Enemy
 from .enemy_bullet import EnemyBullet
@@ -102,7 +103,7 @@ class PlayScene(Scene):
         self.enemies.add(enemy)
 
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_z:
+        if controls.is_parry(event):
             self.player.try_parry()
 
     def update(self, dt):
@@ -111,8 +112,7 @@ class PlayScene(Scene):
             self.spawn_enemy()
             self.spawn_timer -= ENEMY_SPAWN_INTERVAL
         self.fire_timer -= dt
-        keys = pygame.key.get_pressed()
-        if keys[pygame.K_SPACE] and self.fire_timer <= 0:
+        if controls.is_fire_held() and self.fire_timer <= 0:
             self.shoot()
             self.fire_timer = FIRE_INTERVAL
         self.all_sprites.update(dt)
@@ -171,7 +171,7 @@ class GameOverScene(Scene):
         self.font = pygame.font.Font(None, GAME_OVER_FONT_SIZE)
 
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
+        if controls.is_retry(event):
             self.game.change_scene(PlayScene(self.game))
 
     def draw(self, screen):
@@ -188,7 +188,7 @@ class TitleScene(Scene):
         self.start_font = pygame.font.Font(None, START_FONT_SIZE)
 
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+        if controls.is_start(event):
             self.game.change_scene(PlayScene(self.game))
 
     def draw(self, screen):

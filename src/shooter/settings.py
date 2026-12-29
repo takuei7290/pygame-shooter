@@ -58,3 +58,16 @@ TITLE_COLOR = (255, 255, 255)
 START_FONT_SIZE = 36
 START_COLOR = (200, 200, 200)
 START_OFFSET_Y = 80
+# コントローラー（Nintendo Switch Pro Controller で調べた番号）
+PAD_BUTTON_A = 0
+PAD_BUTTON_PLUS = 6
+PAD_BUTTON_UP = 11
+PAD_BUTTON_DOWN = 12
+PAD_BUTTON_LEFT = 13
+PAD_BUTTON_RIGHT = 14
+PAD_AXIS_X = 0  # 左スティックの左右
+PAD_AXIS_Y = 1  # 左スティックの上下
+PAD_AXIS_ZR = 5
+PAD_STICK_THRESHOLD = 0.4  # スティックをこれより倒したら動く（遊び）
+PAD_SNAP_ANGLE = 30  # 真横・真上・真下からこの角度以内なら、まっすぐにそろえる（度）
+PAD_TRIGGER_THRESHOLD = 0  # ZR がこれより大きければ押している（-1〜+1）
