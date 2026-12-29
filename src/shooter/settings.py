@@ -68,5 +68,6 @@ PAD_BUTTON_RIGHT = 14
 PAD_AXIS_X = 0  # 左スティックの左右
 PAD_AXIS_Y = 1  # 左スティックの上下
 PAD_AXIS_ZR = 5
-PAD_STICK_THRESHOLD = 0.5  # スティックをこれより深く倒したら、矢印キーを押したのと同じ
+PAD_STICK_THRESHOLD = 0.4  # スティックをこれより倒したら動く（遊び）
+PAD_SNAP_ANGLE = 30  # 真横・真上・真下からこの角度以内なら、まっすぐにそろえる（度）
 PAD_TRIGGER_THRESHOLD = 0  # ZR がこれより大きければ押している（-1〜+1）

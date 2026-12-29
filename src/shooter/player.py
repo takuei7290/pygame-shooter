@@ -2,6 +2,7 @@
 
 import pygame
 
+from . import controls
 from .image import load_image
 from .settings import (
     PARRY_COOLDOWN,
@@ -35,18 +36,7 @@ class Player(pygame.sprite.Sprite):
         self.parry_cooldown = 0  # 最初からパリィできる
 
     def update(self, dt):
-        keys = pygame.key.get_pressed()
-        direction = pygame.Vector2(0, 0)
-        if keys[pygame.K_LEFT]:
-            direction.x -= 1
-        if keys[pygame.K_RIGHT]:
-            direction.x += 1
-        if keys[pygame.K_UP]:
-            direction.y -= 1
-        if keys[pygame.K_DOWN]:
-            direction.y += 1
-        if direction.length() > 0:
-            direction = direction.normalize()
+        direction = controls.get_move()
         self.pos += direction * PLAYER_SPEED * dt
         self.rect.center = self.pos
         before = self.rect.center
