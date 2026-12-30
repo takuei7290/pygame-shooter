@@ -36,11 +36,12 @@ class Game:
             pygame.display.flip()
         pygame.quit()
 
+    def quit(self):
+        self.running = False
+
     def handle_events(self):
         for event in pygame.event.get():
-            if event.type == pygame.QUIT or (
-                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
-            ):
-                self.running = False
+            if event.type == pygame.QUIT:
+                self.quit()
             else:
                 self.scene.handle_event(event)

@@ -75,3 +75,36 @@ def is_retry(event):
     return (event.type == pygame.KEYDOWN and event.key == pygame.K_r) or (
         event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_PLUS
     )
+
+
+def is_pause(event):
+    # キーボードは ESC か P、プロコンは ＋
+    return (
+        event.type == pygame.KEYDOWN and event.key in (pygame.K_ESCAPE, pygame.K_p)
+    ) or (event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_PLUS)
+
+
+def is_menu_up(event):
+    # キーボードは ↑、プロコンは十字の上
+    return (event.type == pygame.KEYDOWN and event.key == pygame.K_UP) or (
+        event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_UP
+    )
+
+
+def is_menu_down(event):
+    # キーボードは ↓、プロコンは十字の下
+    return (event.type == pygame.KEYDOWN and event.key == pygame.K_DOWN) or (
+        event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_DOWN
+    )
+
+
+def is_confirm(event):
+    # キーボードはエンターか Z、プロコンは A
+    return (
+        event.type == pygame.KEYDOWN and event.key in (pygame.K_RETURN, pygame.K_z)
+    ) or (event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_A)
+
+
+def is_quit(event):
+    # キーボードは ESC（プロコンにはない）
+    return event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE

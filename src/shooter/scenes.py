@@ -30,8 +30,15 @@ from .settings import (
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
     LIVES_POS,
+    MENU_COLOR,
+    MENU_FONT_SIZE,
+    MENU_SELECTED_COLOR,
+    MENU_SPACING,
     PARRY_COLOR,
     PARRY_RADIUS,
+    PAUSE_FONT_SIZE,
+    PAUSE_OVERLAY_ALPHA,
+    PAUSE_TITLE_OFFSET_Y,
     REFLECT_BULLET_HEIGHT,
     REFLECT_BULLET_WIDTH,
     REFLECT_DAMAGE,
@@ -112,6 +119,8 @@ class PlayScene(Scene):
     def handle_event(self, event):
         if controls.is_parry(event):
             self.player.try_parry()
+        elif controls.is_pause(event):
+            self.game.change_scene(PauseScene(self.game, self))
 
     def update(self, dt):
         self.spawn_timer += dt
@@ -197,12 +206,72 @@ class GameOverScene(Scene):
     def handle_event(self, event):
         if controls.is_retry(event):
             self.game.change_scene(PlayScene(self.game))
+        elif controls.is_quit(event):
+            self.game.quit()
 
     def draw(self, screen):
         self.play_scene.draw(screen)
         text = self.font.render("GAME OVER", True, GAME_OVER_COLOR)
         text_rect = text.get_rect(center=screen.get_rect().center)
         screen.blit(text, text_rect)
+
+
+MENU_ITEMS = ["CONTINUE", "RETRY", "TITLE", "QUIT"]
+
+
+class PauseScene(Scene):
+    def __init__(self, game, play_scene):
+        super().__init__(game)
+        self.play_scene = play_scene  # 止まっているプレイ画面
+        self.selected = 0  # 今選んでいる項目の番号（最初は一番上）
+        self.title_font = pygame.font.Font(None, PAUSE_FONT_SIZE)
+        self.menu_font = pygame.font.Font(None, MENU_FONT_SIZE)
+
+    def handle_event(self, event):
+        if controls.is_pause(event):
+            self.game.change_scene(self.play_scene)  # ポーズを閉じて続ける
+        elif controls.is_menu_up(event):
+            self.selected = (self.selected - 1) % len(MENU_ITEMS)
+        elif controls.is_menu_down(event):
+            self.selected = (self.selected + 1) % len(MENU_ITEMS)
+        elif controls.is_confirm(event):
+            self.choose()
+
+    def choose(self):
+        item = MENU_ITEMS[self.selected]
+        if item == "CONTINUE":
+            self.game.change_scene(self.play_scene)
+        elif item == "RETRY":
+            self.game.change_scene(PlayScene(self.game))
+        elif item == "TITLE":
+            self.game.change_scene(TitleScene(self.game))
+        elif item == "QUIT":
+            self.game.quit()
+
+    def draw(self, screen):
+        self.play_scene.draw(screen)
+
+        overlay = pygame.Surface(screen.get_size())  # 画面と同じ大きさの黒い板
+        overlay.set_alpha(PAUSE_OVERLAY_ALPHA)  # 半透明にする
+        screen.blit(overlay, (0, 0))
+
+        center_x, center_y = screen.get_rect().center
+        title_image = self.title_font.render("PAUSE", True, TITLE_COLOR)
+        title_rect = title_image.get_rect(
+            center=(center_x, center_y - PAUSE_TITLE_OFFSET_Y)
+        )
+        screen.blit(title_image, title_rect)
+
+        for i, item in enumerate(MENU_ITEMS):
+            if i == self.selected:
+                color = MENU_SELECTED_COLOR
+            else:
+                color = MENU_COLOR
+            text_image = self.menu_font.render(item, True, color)
+            text_rect = text_image.get_rect(
+                center=(center_x, center_y + i * MENU_SPACING)
+            )
+            screen.blit(text_image, text_rect)
 
 
 class TitleScene(Scene):
@@ -214,6 +283,8 @@ class TitleScene(Scene):
     def handle_event(self, event):
         if controls.is_start(event):
             self.game.change_scene(PlayScene(self.game))
+        elif controls.is_quit(event):
+            self.game.quit()
 
     def draw(self, screen):
         screen.fill(BG_COLOR)
