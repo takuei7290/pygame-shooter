@@ -5,6 +5,9 @@ import pygame
 from . import controls
 from .image import load_image
 from .settings import (
+    ENERGY_FIRE_COST,
+    ENERGY_MAX,
+    ENERGY_PARRY_GAIN,
     PARRY_COOLDOWN,
     PARRY_WINDOW,
     PLAYER_BLINK_INTERVAL,
@@ -34,6 +37,7 @@ class Player(pygame.sprite.Sprite):
         self.invincible_timer = 0  # 最初は無敵ではない
         self.parry_timer = 0  # 最初はパリィしていない
         self.parry_cooldown = 0  # 最初からパリィできる
+        self.energy = ENERGY_MAX
 
     def update(self, dt):
         direction = controls.get_move()
@@ -70,6 +74,16 @@ class Player(pygame.sprite.Sprite):
     def is_parrying(self):
         return self.parry_timer > 0
 
+    def has_energy(self):
+        return self.energy >= ENERGY_FIRE_COST
+
+    def use_energy(self):
+        self.energy -= ENERGY_FIRE_COST
+
+    def recharge(self, amount):
+        self.energy = min(self.energy + amount, ENERGY_MAX)
+
     def parry_success(self):
         self.parry_cooldown = 0
         self.parry_timer = PARRY_WINDOW
+        self.recharge(ENERGY_PARRY_GAIN)

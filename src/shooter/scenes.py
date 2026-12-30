@@ -19,6 +19,12 @@ from .settings import (
     ENEMY_BULLET_WIDTH,
     ENEMY_SCORE,
     ENEMY_SPAWN_INTERVAL,
+    ENERGY_BAR_BG_COLOR,
+    ENERGY_BAR_COLOR,
+    ENERGY_BAR_POS,
+    ENERGY_BAR_SIZE,
+    ENERGY_MAX,
+    ENERGY_REGEN,
     FIRE_INTERVAL,
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
@@ -112,8 +118,14 @@ class PlayScene(Scene):
             self.spawn_enemy()
             self.spawn_timer -= ENEMY_SPAWN_INTERVAL
         self.fire_timer -= dt
-        if controls.is_fire_held() and self.fire_timer <= 0:
+        self.player.recharge(ENERGY_REGEN * dt)
+        if (
+            controls.is_fire_held()
+            and self.fire_timer <= 0
+            and self.player.has_energy()
+        ):
             self.shoot()
+            self.player.use_energy()
             self.fire_timer = FIRE_INTERVAL
         self.all_sprites.update(dt)
         for enemy in self.enemies:
@@ -158,6 +170,11 @@ class PlayScene(Scene):
         screen.blit(score_image, SCORE_POS)
         lives_image = self.font.render(f"LIVES: {self.player.lives}", True, SCORE_COLOR)
         screen.blit(lives_image, LIVES_POS)
+        x, y = ENERGY_BAR_POS
+        width, height = ENERGY_BAR_SIZE
+        pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
+        fill_width = width * self.player.energy / ENERGY_MAX
+        pygame.draw.rect(screen, ENERGY_BAR_COLOR, (x, y, fill_width, height))
         if self.player.is_parrying():
             pygame.draw.circle(
                 screen, PARRY_COLOR, self.player.rect.center, PARRY_RADIUS, 2
