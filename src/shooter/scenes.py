@@ -8,6 +8,7 @@ from .enemy import Enemy
 from .enemy_bullet import EnemyBullet
 from .image import load_image
 from .player import Player
+from .reflected_bullet import ReflectedBullet
 from .settings import (
     BG_COLOR,
     BULLET_DAMAGE,
@@ -97,7 +98,7 @@ class PlayScene(Scene):
                     (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
                 )
         bullet = EnemyBullet(
-            enemy.rect.midbottom, velocity, image, self.game.screen.get_rect()
+            enemy.rect.midbottom, velocity, image, self.game.screen.get_rect(), enemy
         )
         self.all_sprites.add(bullet)
         self.enemy_bullets.add(bullet)
@@ -135,13 +136,19 @@ class PlayScene(Scene):
             center = pygame.Vector2(self.player.rect.center)
             for bullet in self.enemy_bullets:
                 if center.distance_to(bullet.rect.center) <= PARRY_RADIUS:
-                    self.enemy_bullets.remove(bullet)
-                    self.reflected_bullets.add(bullet)
-                    bullet.velocity = pygame.Vector2(0, -REFLECT_SPEED)
-                    bullet.image = load_image(
-                        "reflect_bullet.png",
-                        (REFLECT_BULLET_WIDTH, REFLECT_BULLET_HEIGHT),
+                    bullet.kill()
+                    reflected = ReflectedBullet(
+                        bullet.rect.center,
+                        (0, -REFLECT_SPEED),
+                        load_image(
+                            "reflect_bullet.png",
+                            (REFLECT_BULLET_WIDTH, REFLECT_BULLET_HEIGHT),
+                        ),
+                        self.game.screen.get_rect(),
+                        bullet.shooter,
                     )
+                    self.all_sprites.add(reflected)
+                    self.reflected_bullets.add(reflected)
                     self.player.parry_success()
         hits = pygame.sprite.groupcollide(self.enemies, self.bullets, False, True)
         for enemy, bullets in hits.items():

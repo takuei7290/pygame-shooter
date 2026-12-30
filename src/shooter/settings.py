@@ -23,6 +23,7 @@ PARRY_WINDOW = 0.15  # キーを押してから弾を弾ける時間（秒）
 PARRY_COOLDOWN = 0.4  # 空振りしたあと、次のパリィまで待つ時間（秒）
 PARRY_COLOR = (100, 200, 255)  # パリィの円の色
 REFLECT_SPEED = 600  # 跳ね返した弾の速さ
+REFLECT_TURN_SPEED = 180  # 反射弾が 1 秒に曲がれる角度（度）
 LIVES_POS = (10, 40)  # ライフ表示の位置（左上の座標）
 BULLET_WIDTH = 5
 BULLET_HEIGHT = 32
