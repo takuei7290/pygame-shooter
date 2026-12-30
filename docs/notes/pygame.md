@@ -20,6 +20,7 @@
 - [当たり判定の関数の使い分け（spritecollideany / spritecollide / groupcollide）](#当たり判定の関数の使い分けspritecollideany--spritecollide--groupcollide)
 - [連射間隔（押しっぱなしで撃ち続ける）](#連射間隔押しっぱなしで撃ち続ける)
 - [画面のちらつきと vsync](#画面のちらつきと-vsync)
+- [ホーミング（少しずつ曲がって追いかける）](#ホーミング少しずつ曲がって追いかける)
 
 ---
 
@@ -556,3 +557,27 @@ screen = pygame.display.set_mode((600, 800), pygame.SCALED, vsync=1)
 - `SCALED` をつけると、画面を出すのに GPU を使うようになる。vsync はその仕組みを使うので、`SCALED`（か OpenGL）なしでは効かない
 - 測ってみると（M1 MacBook Air、60Hz）、vsync オフでも 59fps・1 フレームの処理は約 3 ミリ秒で余裕があった。ちらつきの原因は「重さ」ではなく「タイミング」だった
 - 速い物（1 フレームで 10 ピクセル動く弾など）が飛び飛びに見えるのは、vsync とは別の話。60fps ならどのゲームでも起きる
+
+---
+
+## ホーミング（少しずつ曲がって追いかける）
+
+**毎フレーム「今の進む向き」と「ねらう相手への向き」の角度の差を求め、1 フレームに曲がれる上限までだけ向きを回す。上限があるので、カクッと曲がらずにカーブを描いて追いかける。**
+
+```python
+to_target = pygame.Vector2(target.rect.center) - self.pos   # 相手への向き
+angle = self.velocity.angle_to(to_target)                    # 何度回せばいいか
+angle = (angle + 180) % 360 - 180                            # -180〜180 にそろえる
+max_turn = TURN_SPEED * dt                                   # 1 フレームに曲がれる上限
+angle = max(-max_turn, min(angle, max_turn))                 # 上限で切りそろえる
+self.velocity = self.velocity.rotate(angle)                  # 向きを回す（速さは変わらない）
+```
+
+| 書き方 | 意味 |
+|---|---|
+| `a.angle_to(b)` | 向き a から b まで何度回せばいいか。270 や -348 のような値も返す（pygame 2.6.1 で確認） |
+| `(angle + 180) % 360 - 180` | 270 → -90 のように、遠回りしない角度（-180〜180）にそろえる |
+| `v.rotate(角度)` | v を回した新しい向き。長さ（速さ）はそのまま |
+
+- 曲がる上限（1 秒に何度）がホーミングの強さ。小さいと大きくカーブして外れやすく、大きいとほぼ必ず当たる
+- 相手が倒れたあとも追いかけないように、毎フレーム `target.alive()`（まだグループに入っているか）を確かめる
