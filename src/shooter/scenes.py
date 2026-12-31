@@ -3,6 +3,7 @@
 import pygame
 
 from . import controls
+from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
 from .enemy_bullet import EnemyBullet
@@ -262,11 +263,15 @@ class BossScene(PlayScene):
         self.reflected_bullets = stage_scene.reflected_bullets  # 飛んでいる反射弾
         self.score = stage_scene.score
         self.fire_timer = stage_scene.fire_timer  # 次に撃てるまでの時間
-        self.warning_timer = WARNING_TIME  # 残り秒数。最初は何秒？
+        self.warning_timer = WARNING_TIME  # WARNING を表示する残り秒数
         self.warning_font = pygame.font.Font(None, WARNING_FONT_SIZE)
+        self.boss = None  # まだ出ていない
 
     def update_enemies(self, dt):
         self.warning_timer -= dt
+        if self.warning_timer <= 0 and self.boss is None:
+            self.boss = Boss(self.game.screen.get_rect())
+            self.all_sprites.add(self.boss)
 
     def draw(self, screen):
         super().draw(screen)  # まず親に、いつもの画面を描いてもらう
