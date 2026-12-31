@@ -57,6 +57,9 @@ from .settings import (
     TITLE,
     TITLE_COLOR,
     TITLE_FONT_SIZE,
+    WARNING_COLOR,
+    WARNING_FONT_SIZE,
+    WARNING_TIME,
 )
 
 
@@ -259,6 +262,18 @@ class BossScene(PlayScene):
         self.reflected_bullets = stage_scene.reflected_bullets  # 飛んでいる反射弾
         self.score = stage_scene.score
         self.fire_timer = stage_scene.fire_timer  # 次に撃てるまでの時間
+        self.warning_timer = WARNING_TIME  # 残り秒数。最初は何秒？
+        self.warning_font = pygame.font.Font(None, WARNING_FONT_SIZE)
+
+    def update_enemies(self, dt):
+        self.warning_timer -= dt
+
+    def draw(self, screen):
+        super().draw(screen)  # まず親に、いつもの画面を描いてもらう
+        if self.warning_timer > 0:
+            text = self.warning_font.render("WARNING", True, WARNING_COLOR)
+            text_rect = text.get_rect(center=screen.get_rect().center)
+            screen.blit(text, text_rect)
 
 
 class GameOverScene(Scene):
