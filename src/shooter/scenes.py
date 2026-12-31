@@ -3,6 +3,7 @@
 import pygame
 
 from . import controls
+from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
 from .enemy_bullet import EnemyBullet
@@ -50,12 +51,16 @@ from .settings import (
     SCORE_COLOR,
     SCORE_FONT_SIZE,
     SCORE_POS,
+    STAGE_TIME,
     START_COLOR,
     START_FONT_SIZE,
     START_OFFSET_Y,
     TITLE,
     TITLE_COLOR,
     TITLE_FONT_SIZE,
+    WARNING_COLOR,
+    WARNING_FONT_SIZE,
+    WARNING_TIME,
 )
 
 
@@ -85,7 +90,6 @@ class PlayScene(Scene):
         self.enemy_bullets = pygame.sprite.Group()
         self.reflected_bullets = pygame.sprite.Group()
         self.fire_timer = 0
-        self.spawn_timer = 0
         self.score = 0
 
     def shoot(self):
@@ -115,10 +119,8 @@ class PlayScene(Scene):
         self.enemy_bullets.add(bullet)
         enemy.reload()
 
-    def spawn_enemy(self):
-        enemy = Enemy(self.game.screen.get_rect())
-        self.all_sprites.add(enemy)
-        self.enemies.add(enemy)
+    def update_enemies(self, dt):
+        pass
 
     def handle_event(self, event):
         if controls.is_parry(event):
@@ -129,10 +131,7 @@ class PlayScene(Scene):
             self.game.change_scene(PauseScene(self.game, self))
 
     def update(self, dt):
-        self.spawn_timer += dt
-        if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
-            self.spawn_enemy()
-            self.spawn_timer -= ENEMY_SPAWN_INTERVAL
+        self.update_enemies(dt)
         self.fire_timer -= dt
         self.player.recharge(ENERGY_REGEN * dt)
         if (
@@ -220,6 +219,68 @@ class PlayScene(Scene):
             )
 
 
+class StageScene(PlayScene):
+    def __init__(self, game):
+        super().__init__(game)
+        self.spawn_timer = 0
+        self.stage_timer = 0
+
+    def spawn_enemy(self):
+        enemy = Enemy(self.game.screen.get_rect())
+        self.all_sprites.add(enemy)
+        self.enemies.add(enemy)
+
+    def update_enemies(self, dt):
+        self.stage_timer += dt
+        if self.stage_timer < STAGE_TIME:
+            self.spawn_timer += dt
+            if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
+                self.spawn_enemy()
+                self.spawn_timer -= ENEMY_SPAWN_INTERVAL
+
+    def is_finished(self):
+        return (
+            self.stage_timer >= STAGE_TIME  # 道中の時間が過ぎた
+            and not self.enemies  # 敵がいない
+            and not self.enemy_bullets  # 敵の弾もない
+        )
+
+    def update(self, dt):
+        if self.is_finished():
+            self.game.change_scene(
+                BossScene(self.game, self)
+            )  # 引き継ぎ元として自分を渡す
+        else:
+            super().update(dt)  # いつもどおり、親の update に任せる
+
+
+class BossScene(PlayScene):
+    def __init__(self, game, stage_scene):
+        super().__init__(game)
+        self.player = stage_scene.player
+        self.all_sprites = stage_scene.all_sprites  # 描画と更新をするグループ
+        self.bullets = stage_scene.bullets  # 飛んでいる自機の弾
+        self.reflected_bullets = stage_scene.reflected_bullets  # 飛んでいる反射弾
+        self.score = stage_scene.score
+        self.fire_timer = stage_scene.fire_timer  # 次に撃てるまでの時間
+        self.warning_timer = WARNING_TIME  # WARNING を表示する残り秒数
+        self.warning_font = pygame.font.Font(None, WARNING_FONT_SIZE)
+        self.boss = None  # まだ出ていない
+
+    def update_enemies(self, dt):
+        self.warning_timer -= dt
+        if self.warning_timer <= 0 and self.boss is None:
+            self.boss = Boss(self.game.screen.get_rect())
+            self.all_sprites.add(self.boss)
+
+    def draw(self, screen):
+        super().draw(screen)  # まず親に、いつもの画面を描いてもらう
+        if self.warning_timer > 0:
+            text = self.warning_font.render("WARNING", True, WARNING_COLOR)
+            text_rect = text.get_rect(center=screen.get_rect().center)
+            screen.blit(text, text_rect)
+
+
 class GameOverScene(Scene):
     def __init__(self, game, play_scene):
         super().__init__(game)
@@ -228,7 +289,7 @@ class GameOverScene(Scene):
 
     def handle_event(self, event):
         if controls.is_retry(event):
-            self.game.change_scene(PlayScene(self.game))
+            self.game.change_scene(StageScene(self.game))
         elif controls.is_quit(event):
             self.game.quit()
 
@@ -265,7 +326,7 @@ class PauseScene(Scene):
         if item == "CONTINUE":
             self.game.change_scene(self.play_scene)
         elif item == "RETRY":
-            self.game.change_scene(PlayScene(self.game))
+            self.game.change_scene(StageScene(self.game))
         elif item == "TITLE":
             self.game.change_scene(TitleScene(self.game))
         elif item == "QUIT":
@@ -305,7 +366,7 @@ class TitleScene(Scene):
 
     def handle_event(self, event):
         if controls.is_start(event):
-            self.game.change_scene(PlayScene(self.game))
+            self.game.change_scene(StageScene(self.game))
         elif controls.is_quit(event):
             self.game.quit()
 
