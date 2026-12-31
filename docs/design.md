@@ -15,8 +15,10 @@
 | 操作 | キーボードと Switch のプロコンの両方で遊べる（下の「操作」の表） |
 | パリィ | Z キーで 0.15 秒だけ受付。自機の周りの円（半径 50）に入った敵の弾を真上に跳ね返す（速さ 600）。跳ね返した弾は緑の星（32×31）になり、敵を貫通する。その弾を撃ってきた敵へ、1 秒に 180 度まで曲がりながら飛ぶ（撃った敵がいなければまっすぐ）。受付中は水色の輪を描く。成功すると受付がもう 0.15 秒のび、空振りすると 0.4 秒パリィできない |
 | 敵 | 上から出てきて下に進み、一定間隔で弾を撃つ（3 割の敵は自機を狙う速い弾）。HP 3。自機の弾は 1 ダメージ、反射弾は 5 ダメージ。当たると 0.08 秒白く光る。HP が 0 になると消えてスコア加算 |
+| 道中 | 60 秒（`STAGE_TIME`）。敵が 1 秒に 1 体出る。時間が過ぎると新しい敵は出なくなり、残った敵と敵の弾がいなくなったらボス戦へ |
+| ボス戦 | WARNING を 2 秒表示したあと（その間も動ける）、ボスが上から降りてきて止まる。今は仮のボスで、HP・攻撃・当たり判定・クリアはまだない（Step 19） |
 | ライフ | 3 から始まり、敵か敵の弾にぶつかると 1 減る（当たったものは消える）。その後 1.5 秒は無敵で、自機が点滅する。残りライフは左上（スコアの下）に表示 |
-| 終了条件 | ライフが 0 になったらゲームオーバー。R キーで最初からやり直す |
+| 終了条件 | ライフが 0 になったらゲームオーバー。R キーで最初からやり直す（ボス戦で負けても道中から） |
 | ポーズ | プレイ中に ESC・P・＋ で止める。続ける・やり直す・タイトルへ・終了を選べる |
 | 見た目 | 画像（`assets/`）。読み込みは `load_image` で 1 回だけ。画面は vsync オン（モニターの表示に合わせて差し替える） |
 
@@ -42,10 +44,11 @@ src/shooter/
 ├─ __init__.py   … 入口。Game を作って run() するだけ
 ├─ settings.py   … 定数（数字）置き場
 ├─ game.py       … Game：ゲームループと全体の管理（監督）
-├─ scenes.py     … Scene / TitleScene / PlayScene / GameOverScene：場面
+├─ scenes.py     … Scene と、その子のクラス（タイトル・道中・ボス戦・ポーズなど）：場面
 ├─ player.py     … Player：自機
 ├─ bullet.py     … Bullet：弾
 ├─ enemy.py      … Enemy：敵
+├─ boss.py       … Boss：ボス（今は降りてきて止まるだけ）
 ├─ enemy_bullet.py … EnemyBullet：敵の弾
 ├─ reflected_bullet.py … ReflectedBullet：跳ね返した弾（EnemyBullet を継承。ねらう敵へ曲がる）
 ├─ image.py      … load_image()：画像を読む（同じ画像は 1 回だけ読む）／load_flash_image()：同じ形の真っ白な絵
@@ -53,7 +56,7 @@ src/shooter/
 └─ assets/       … 画像素材（Kenney「Space Shooter Redux」、CC0）
 ```
 
-- Player / Bullet / Enemy / EnemyBullet は `pygame.sprite.Sprite` を継承し、
+- Player / Bullet / Enemy / Boss / EnemyBullet は `pygame.sprite.Sprite` を継承し、
   `__init__`（image と rect を用意）と `update(dt)`（自分で動く）を持つ
 - image は `load_image(ファイル名, 大きさ)` で用意する。`functools.cache` で、同じ画像は最初の 1 回だけ読んで全員で使い回す
 - 当たったときに光る白い絵は `load_flash_image` で作る。マスク（絵の形）から白一色の絵を作り、これもキャッシュする
@@ -82,26 +85,31 @@ src/shooter/
 
 | 場面 | 何をする | 次の場面へ |
 |---|---|---|
-| `TitleScene` | ゲーム名と PRESS SPACE を出す。`update` は書かない。ゲームはここから始まる | スペース → 新しい `PlayScene`／ESC → 終了 |
-| `PlayScene` | 遊ぶ。撃つ・移動は `update` で今の状態を見る。パリィ・ポーズは `handle_event` | ライフが 0 になる → `GameOverScene`／ESC・P・＋ → `PauseScene` |
-| `GameOverScene` | 止まった遊ぶ画面の上に GAME OVER。`update` は書かない（止まる） | R キー → 新しい `PlayScene`／ESC → 終了 |
-| `PauseScene` | 止まった遊ぶ画面を暗くして、メニュー（CONTINUE / RETRY / TITLE / QUIT）を重ねる。`update` は書かない | 続ける → 同じ `PlayScene`／やり直す → 新しい `PlayScene`／タイトルへ → `TitleScene`／終了 |
+| `TitleScene` | ゲーム名と PRESS SPACE を出す。`update` は書かない。ゲームはここから始まる | スペース → 新しい `StageScene`／ESC → 終了 |
+| `PlayScene` | 道中とボス戦の共通部分（親）。これ自体は作らない。撃つ・移動は `update` で今の状態を見る。パリィ・ポーズは `handle_event` | ライフが 0 になる → `GameOverScene`／ESC・P・＋ → `PauseScene` |
+| `StageScene` | 道中。`PlayScene` を継承し、敵を出す部分と「道中は終わった？」（`is_finished`）を足す | 時間が過ぎて、敵と敵の弾がいなくなる → `BossScene` |
+| `BossScene` | ボス戦。`PlayScene` を継承し、WARNING とボスの登場を足す | （クリアは Step 19） |
+| `GameOverScene` | 止まった遊ぶ画面の上に GAME OVER。`update` は書かない（止まる） | R キー → 新しい `StageScene`／ESC → 終了 |
+| `PauseScene` | 止まった遊ぶ画面を暗くして、メニュー（CONTINUE / RETRY / TITLE / QUIT）を重ねる。`update` は書かない | 続ける → 止めていた場面／やり直す → 新しい `StageScene`／タイトルへ → `TitleScene`／終了 |
 
 ```
-TitleScene ──（スペース）──▶ PlayScene ──（ライフが 0）──▶ GameOverScene ──（R）──▶ 新しい PlayScene
-                               │  ▲
-                    （ESC・P・＋）  │（続ける）
-                               ▼  │
-                             PauseScene ──（やり直す）──▶ 新しい PlayScene
-                                        ──（タイトルへ）──▶ TitleScene
+TitleScene ──（スペース）──▶ StageScene ──（道中が終わる）──▶ BossScene
+
+StageScene・BossScene ──（ライフが 0）──▶ GameOverScene ──（R）──▶ 新しい StageScene
+StageScene・BossScene ◀─（続ける）─（ESC・P・＋）─▶ PauseScene ──（やり直す）──▶ 新しい StageScene
+                                                              ──（タイトルへ）──▶ TitleScene
 ```
 
-- `TitleScene` は自分で背景を塗る。`GameOverScene` は `PlayScene` の絵の上に重ねるので塗らないが、タイトルは下に何もないため
+- `TitleScene` は自分で背景を塗る。`GameOverScene` は遊ぶ画面の絵の上に重ねるので塗らないが、タイトルは下に何もないため
 
 - 場面を切りかえるのは、その場面自身（いつ終わるかを一番よく知っているから）
-- リトライは新しい `PlayScene` を作るだけ。`__init__` で全部が最初の状態になるので、`reset()` はいらない
-- `GameOverScene` は止まった `PlayScene` を覚えておき、その `draw` を呼んでから GAME OVER を重ねる
-- `PauseScene` も止まった `PlayScene` を覚えておく。「続ける」は新しく作らずにその `PlayScene` に戻るだけ。ポーズ中は `PlayScene.update` が呼ばれないので、敵・弾・タイマーは止まったまま
+- 道中とボス戦は、自機・射撃・パリィ・当たり判定・描画が同じで、違うのは「何が出てくるか」だけ。同じ部分を親の `PlayScene` に置き、出てくるものは `update_enemies(dt)` で子に任せる（親は何もしない）
+  - `PlayScene` 1 つの中で段階を `if` で分ける案もあったが、Step 19 でボスの HP バー・攻撃・クリアが増えると `if` だらけになるのでやめた
+- `BossScene` は `StageScene` を受け取り、自機・スコア・次に撃てるまでの時間・グループ（`all_sprites` / `bullets` / `reflected_bullets`）を引き継ぐ。敵と敵の弾はいなくなってから切り替えるので、引き継がなくてよい
+- 場面の切り替えは `StageScene.update` の最初で確かめ、終わっていたらそのフレームは切り替えだけをする。親の `update` のあとに確かめると、最後の敵にぶつかってゲームオーバーになった直後に、ボス戦で上書きしてしまう
+- リトライは新しい `StageScene` を作るだけ。`__init__` で全部が最初の状態になるので、`reset()` はいらない
+- `GameOverScene` は止まった場面（道中かボス戦）を覚えておき、その `draw` を呼んでから GAME OVER を重ねる
+- `PauseScene` も止まった場面を覚えておく。「続ける」は新しく作らずにその場面に戻るだけ。ポーズ中は止まった場面の `update` が呼ばれないので、敵・弾・タイマーは止まったまま
 - ESC は場面ごとに意味が違う（タイトル・ゲームオーバーでは終了、プレイ中はポーズ、ポーズ中は続ける）ので、Game ではなく各場面が受け取る。Game が受け取るのはウィンドウの × だけ
 - `flip` は Game で 1 回だけ。場面の `draw` に書くと、重ねて描く途中の画面が見えてチカチカする
 - 画面は `set_mode(..., pygame.SCALED, vsync=1)` で作る。vsync オフだと 59fps 出ていても、差し替えのタイミングがモニターとずれてチラついた（お試し版で見比べて決めた）。vsync は `SCALED` と一緒でないと効かない
@@ -116,7 +124,7 @@ TitleScene ──（スペース）──▶ PlayScene ──（ライフが 0�
 | `all_sprites` | 全キャラ。まとめて update・描画する |
 | `bullets` | 自機の弾だけ。敵に当たったら消える |
 | `reflected_bullets` | 跳ね返した弾。敵に当たっても消えない（貫通） |
-| `enemies` | 敵だけ。当たり判定用 |
+| `enemies` | 敵だけ。当たり判定用。仮のボスは `can_fire` や `damage` を持たないので入れない |
 | `enemy_bullets` | 敵の弾だけ。自機との当たり判定用 |
 
 ## 4. ルール
@@ -161,10 +169,10 @@ TitleScene ──（スペース）──▶ PlayScene ──（ライフが 0�
 15. 反射弾のホーミング（撃ってきた敵へ 1 秒に 180 度まで曲がる。いなければまっすぐ。`reflected_bullet.py` を足す）
 16. ポーズ画面（`PauseScene` を足す。続ける・やり直す・タイトルへ・終了）
 17. ゲージと必殺技（パリィ 10 回で満タン・X で 5 秒間パリィ強化。コンボはなし）
+18. 道中 → ボスへの切り替え（道中 60 秒 → WARNING 2 秒 → 仮のボス登場。`PlayScene` を親にして `StageScene` と `BossScene` に分け、`boss.py` を足す）
 
 ここから先は予定（詳しくは「7. パリィとボス戦」）。
 
-18. 道中 → ボスへの切り替え
 19. ボス（HP・攻撃パターン・HP バー・ひるみ）
 20. 弾の種類を増やす（弾幕・大玉・パリィ不可弾）
 21. 演出（ヒットストップ・光る・音）
@@ -205,7 +213,7 @@ TitleScene ──（スペース）──▶ PlayScene ──（ライフが 0�
 - 敵の出現パターン・速さ・数
 - スコアの点数
 - 音
-- ゲームオーバーの後にタイトルへ戻すか（今は R で `PlayScene` に戻る）
+- ゲームオーバーの後にタイトルへ戻すか（今は R で `StageScene` に戻る）
 - ゲームオーバー画面の見た目（今は GAME OVER の文字だけ。最終スコアや「R でリトライ」の案内を出すか）
 - 細かく動きたくなったら、低速移動ボタンを足すか（キーボードでもプロコンでも使える）
 - ゲームを起動した後につないだコントローラーを使えるようにするか（今は起動時に 1 回だけ探す）
@@ -285,6 +293,15 @@ Step 11 で遊んでみたら、スペースを押しっぱなしにするのが
 
 - 必殺技の中身は自機の `use_special` と `is_parrying` / `parry_radius` にまとまっているので、あとで変えたくなってもゲージ・ボタン・バーはそのまま使える
 
+### 道中からボスへ（Step 18 で決めた）
+
+| 項目 | 決めたこと | 理由 |
+|---|---|---|
+| 道中の終わり方 | 時間（60 秒） | 必ずボスに着き、長さを数字 1 つで調整できる。撃破数だと、倒せない人ほど道中が長くなって苦しい。距離は速さが一定なので時間と同じ。長さは最初 90 秒にしたが、60 秒に変えた |
+| 残った敵と弾 | いなくなるまで待つ | 自然に静かになり、ボス前の「間」ができる。一斉に消すと、弾こうとしていた弾まで消える |
+| WARNING | 2 秒。その間も動ける | エネルギーが 20 回復し、立て直せる |
+| 引き継ぎ | ライフ・エネルギー・ゲージ・スコアはそのまま | 必殺技を道中で使うか、ボスまで取っておくかを選べる |
+
 ### 敵の弾の種類
 
 | 弾 | 特徴 | 避ける | パリィ | プレイヤーの判断 |
@@ -311,5 +328,5 @@ Step 11 で遊んでみたら、スペースを押しっぱなしにするのが
 
 - 貫通する反射弾が HP の多い敵（ボス）に当たり続ける問題（今は 1 発で倒れるので起きない。Step 19 のボスで考える）
 - ライフの数（今は 3。パリィを入れてから難しさを見て調整する）
-- 道中の終わり方（時間・撃破数・距離）
+- ボスに負けたとき、ボスの直前からやり直せるようにするか（今は道中の最初から。Step 19 で戦ってみて決める）
 - ボスの攻撃パターン
