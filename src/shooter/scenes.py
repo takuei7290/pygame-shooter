@@ -133,7 +133,8 @@ class PlayScene(Scene):
     def update(self, dt):
         self.update_enemies(dt)
         self.fire_timer -= dt
-        self.player.recharge(ENERGY_REGEN * dt)
+        if self.player.can_regen():
+            self.player.recharge(ENERGY_REGEN * dt)
         if (
             controls.is_fire_held()
             and self.fire_timer <= 0
