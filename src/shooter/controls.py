@@ -7,6 +7,7 @@ from .settings import (
     PAD_AXIS_Y,
     PAD_AXIS_ZR,
     PAD_BUTTON_A,
+    PAD_BUTTON_B,
     PAD_BUTTON_DOWN,
     PAD_BUTTON_LEFT,
     PAD_BUTTON_PLUS,
@@ -59,6 +60,13 @@ def is_fire_held():
 def is_parry(event):
     return (event.type == pygame.KEYDOWN and event.key == pygame.K_z) or (
         event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_A
+    )
+
+
+def is_special(event):
+    # キーボードは X、プロコンは B
+    return (event.type == pygame.KEYDOWN and event.key == pygame.K_x) or (
+        event.type == pygame.JOYBUTTONDOWN and event.button == PAD_BUTTON_B
     )
 
 
