@@ -69,6 +69,7 @@ START_COLOR = (200, 200, 200)
 START_OFFSET_Y = 80
 # コントローラー（Nintendo Switch Pro Controller で調べた番号）
 PAD_BUTTON_A = 0
+PAD_BUTTON_B = 1
 PAD_BUTTON_PLUS = 6
 PAD_BUTTON_UP = 11
 PAD_BUTTON_DOWN = 12
@@ -87,3 +88,12 @@ MENU_SELECTED_COLOR = (255, 255, 0)  # 選んでいる項目の色
 MENU_SPACING = 50  # メニューの行の間隔（ピクセル）
 PAUSE_OVERLAY_ALPHA = 150  # 後ろのプレイ画面にかける黒の濃さ（0 透明〜255 真っ黒）
 PAUSE_TITLE_OFFSET_Y = 120  # 「PAUSE」を画面の真ん中からどれだけ上に置くか
+# ゲージと必殺技（パリィ強化）
+GAUGE_MAX = 100  # ゲージの最大
+GAUGE_PARRY_GAIN = 10  # パリィ成功で溜まる量
+GAUGE_BAR_POS = (10, 85)  # ゲージのバーの左上（エネルギーバーの下）
+GAUGE_BAR_COLOR = (230, 200, 40)  # 溜まっている途中の色（黄色）
+GAUGE_BAR_FULL_COLOR = (255, 120, 40)  # 満タンのときの色（オレンジ）
+POWER_TIME = 5  # パリィ強化が続く秒数
+POWER_RADIUS = 120  # 強化中のパリィの円の半径
+POWER_TEXT_POS = (10, 100)  # 強化中の残り時間の表示位置（ゲージのバーの下）

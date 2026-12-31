@@ -29,16 +29,20 @@ from .settings import (
     FIRE_INTERVAL,
     GAME_OVER_COLOR,
     GAME_OVER_FONT_SIZE,
+    GAUGE_BAR_COLOR,
+    GAUGE_BAR_FULL_COLOR,
+    GAUGE_BAR_POS,
+    GAUGE_MAX,
     LIVES_POS,
     MENU_COLOR,
     MENU_FONT_SIZE,
     MENU_SELECTED_COLOR,
     MENU_SPACING,
     PARRY_COLOR,
-    PARRY_RADIUS,
     PAUSE_FONT_SIZE,
     PAUSE_OVERLAY_ALPHA,
     PAUSE_TITLE_OFFSET_Y,
+    POWER_TEXT_POS,
     REFLECT_BULLET_HEIGHT,
     REFLECT_BULLET_WIDTH,
     REFLECT_DAMAGE,
@@ -119,6 +123,8 @@ class PlayScene(Scene):
     def handle_event(self, event):
         if controls.is_parry(event):
             self.player.try_parry()
+        elif controls.is_special(event) and self.player.is_gauge_full():
+            self.player.use_special()
         elif controls.is_pause(event):
             self.game.change_scene(PauseScene(self.game, self))
 
@@ -144,7 +150,7 @@ class PlayScene(Scene):
         if self.player.is_parrying():
             center = pygame.Vector2(self.player.rect.center)
             for bullet in self.enemy_bullets:
-                if center.distance_to(bullet.rect.center) <= PARRY_RADIUS:
+                if center.distance_to(bullet.rect.center) <= self.player.parry_radius():
                     bullet.kill()
                     reflected = ReflectedBullet(
                         bullet.rect.center,
@@ -191,9 +197,26 @@ class PlayScene(Scene):
         pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
         fill_width = width * self.player.energy / ENERGY_MAX
         pygame.draw.rect(screen, ENERGY_BAR_COLOR, (x, y, fill_width, height))
+        x, y = GAUGE_BAR_POS
+        pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
+        if self.player.is_gauge_full():
+            gauge_color = GAUGE_BAR_FULL_COLOR
+        else:
+            gauge_color = GAUGE_BAR_COLOR
+        gauge_width = width * self.player.gauge / GAUGE_MAX
+        pygame.draw.rect(screen, gauge_color, (x, y, gauge_width, height))
+        if self.player.is_powered():
+            power_image = self.font.render(
+                f"POWER: {self.player.power_timer:.1f}", True, PARRY_COLOR
+            )
+            screen.blit(power_image, POWER_TEXT_POS)
         if self.player.is_parrying():
             pygame.draw.circle(
-                screen, PARRY_COLOR, self.player.rect.center, PARRY_RADIUS, 2
+                screen,
+                PARRY_COLOR,
+                self.player.rect.center,
+                self.player.parry_radius(),
+                2,
             )
 
 
