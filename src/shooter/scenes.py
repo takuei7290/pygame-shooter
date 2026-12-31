@@ -50,6 +50,7 @@ from .settings import (
     SCORE_COLOR,
     SCORE_FONT_SIZE,
     SCORE_POS,
+    STAGE_TIME,
     START_COLOR,
     START_FONT_SIZE,
     START_OFFSET_Y,
@@ -218,6 +219,7 @@ class StageScene(PlayScene):
     def __init__(self, game):
         super().__init__(game)
         self.spawn_timer = 0
+        self.stage_timer = 0
 
     def spawn_enemy(self):
         enemy = Enemy(self.game.screen.get_rect())
@@ -225,10 +227,12 @@ class StageScene(PlayScene):
         self.enemies.add(enemy)
 
     def update_enemies(self, dt):
-        self.spawn_timer += dt
-        if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
-            self.spawn_enemy()
-            self.spawn_timer -= ENEMY_SPAWN_INTERVAL
+        self.stage_timer += dt
+        if self.stage_timer < STAGE_TIME:
+            self.spawn_timer += dt
+            if self.spawn_timer >= ENEMY_SPAWN_INTERVAL:
+                self.spawn_enemy()
+                self.spawn_timer -= ENEMY_SPAWN_INTERVAL
 
 
 class GameOverScene(Scene):

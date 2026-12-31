@@ -97,3 +97,4 @@ GAUGE_BAR_FULL_COLOR = (255, 120, 40)  # 満タンのときの色（オレンジ
 POWER_TIME = 5  # パリィ強化が続く秒数
 POWER_RADIUS = 120  # 強化中のパリィの円の半径
 POWER_TEXT_POS = (10, 100)  # 強化中の残り時間の表示位置（ゲージのバーの下）
+STAGE_TIME = 5  # 道中の長さ（秒）。本番は 90
