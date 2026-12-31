@@ -234,6 +234,32 @@ class StageScene(PlayScene):
                 self.spawn_enemy()
                 self.spawn_timer -= ENEMY_SPAWN_INTERVAL
 
+    def is_finished(self):
+        return (
+            self.stage_timer >= STAGE_TIME  # 道中の時間が過ぎた
+            and not self.enemies  # 敵がいない
+            and not self.enemy_bullets  # 敵の弾もない
+        )
+
+    def update(self, dt):
+        if self.is_finished():
+            self.game.change_scene(
+                BossScene(self.game, self)
+            )  # 引き継ぎ元として自分を渡す
+        else:
+            super().update(dt)  # いつもどおり、親の update に任せる
+
+
+class BossScene(PlayScene):
+    def __init__(self, game, stage_scene):
+        super().__init__(game)
+        self.player = stage_scene.player
+        self.all_sprites = stage_scene.all_sprites  # 描画と更新をするグループ
+        self.bullets = stage_scene.bullets  # 飛んでいる自機の弾
+        self.reflected_bullets = stage_scene.reflected_bullets  # 飛んでいる反射弾
+        self.score = stage_scene.score
+        self.fire_timer = stage_scene.fire_timer  # 次に撃てるまでの時間
+
 
 class GameOverScene(Scene):
     def __init__(self, game, play_scene):
