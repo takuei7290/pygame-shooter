@@ -8,6 +8,7 @@ from .settings import (
     ENERGY_FIRE_COST,
     ENERGY_MAX,
     ENERGY_PARRY_GAIN,
+    ENERGY_REGEN_DELAY,
     GAUGE_MAX,
     GAUGE_PARRY_GAIN,
     PARRY_COOLDOWN,
@@ -41,6 +42,7 @@ class Player(pygame.sprite.Sprite):
         self.lives = PLAYER_LIVES
         self.invincible_timer = 0  # 最初は無敵ではない
         self.parry_timer = 0  # 最初はパリィしていない
+        self.regen_timer = 0  # 最初から回復できる
         self.parry_cooldown = 0  # 最初からパリィできる
         self.energy = ENERGY_MAX
         self.gauge = 0  # 最初は空
@@ -57,6 +59,7 @@ class Player(pygame.sprite.Sprite):
         self.invincible_timer -= dt
         self.parry_timer -= dt
         self.power_timer -= dt
+        self.regen_timer -= dt
         self.parry_cooldown -= dt
         if (
             self.is_invincible()
@@ -87,6 +90,10 @@ class Player(pygame.sprite.Sprite):
 
     def use_energy(self):
         self.energy -= ENERGY_FIRE_COST
+        self.regen_timer = ENERGY_REGEN_DELAY  # 撃ったので、待ち時間を入れる
+
+    def can_regen(self):
+        return self.regen_timer <= 0  # 待ち時間が終わった？（is_invincible の反対）
 
     def recharge(self, amount):
         self.energy = min(self.energy + amount, ENERGY_MAX)
