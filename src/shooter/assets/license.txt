@@ -12,3 +12,13 @@
 	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
 
 ###############################################################################
+
+stage_bg.png
+
+Background: "Tapestry of Blazing Starbirth"
+Credit: NASA, ESA, and STScI
+https://esahubble.org/images/heic2007a/
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Changes: cropped, rotated, recolored, darkened, and made to loop
+
+###############################################################################

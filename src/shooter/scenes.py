@@ -3,6 +3,7 @@
 import pygame
 
 from . import controls
+from .background import Background
 from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
@@ -103,6 +104,7 @@ class PlayScene(Scene):
         self.reflected_bullets = pygame.sprite.Group()
         self.fire_timer = 0
         self.score = 0
+        self.background = Background()
 
     def shoot(self):
         bullet = Bullet(self.player.rect.midtop)
@@ -204,7 +206,7 @@ class PlayScene(Scene):
                 self.hit_player()
 
     def draw(self, screen):
-        screen.fill(BG_COLOR)
+        self.background.draw(screen)
         self.all_sprites.draw(screen)
         score_image = self.font.render(f"SCORE: {self.score}", True, SCORE_COLOR)
         screen.blit(score_image, SCORE_POS)
