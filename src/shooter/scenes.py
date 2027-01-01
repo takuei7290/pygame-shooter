@@ -123,6 +123,11 @@ class PlayScene(Scene):
     def update_enemies(self, dt):
         pass
 
+    def hit_player(self):
+        self.player.hit()
+        if self.player.lives <= 0:
+            self.game.change_scene(GameOverScene(self.game, self))
+
     def handle_event(self, event):
         if controls.is_parry(event):
             self.player.try_parry()
@@ -182,9 +187,7 @@ class PlayScene(Scene):
                 self.player, self.enemy_bullets, True
             )
             if hit_enemies or hit_bullets:
-                self.player.hit()
-                if self.player.lives <= 0:
-                    self.game.change_scene(GameOverScene(self.game, self))
+                self.hit_player()
 
     def draw(self, screen):
         screen.fill(BG_COLOR)
@@ -278,6 +281,10 @@ class BossScene(PlayScene):
     def update(self, dt):
         super().update(dt)  # まず親に、いつもの更新をしてもらう
         if self.boss is not None and self.boss.alive():
+            if not self.player.is_invincible() and pygame.sprite.collide_mask(
+                self.player, self.boss
+            ):
+                self.hit_player()
             self.hit_boss()
 
     def hit_boss(self):
