@@ -105,6 +105,11 @@ class PlayScene(Scene):
         self.all_sprites.add(bullet)
         self.bullets.add(bullet)
 
+    def add_enemy_bullet(self, pos, velocity, image, shooter):
+        bullet = EnemyBullet(pos, velocity, image, self.game.screen.get_rect(), shooter)
+        self.all_sprites.add(bullet)
+        self.enemy_bullets.add(bullet)
+
     def enemy_shoot(self, enemy):
         velocity = (0, ENEMY_BULLET_SPEED)
         image = load_image(
@@ -120,11 +125,7 @@ class PlayScene(Scene):
                     "aimed_bullet.png",
                     (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
                 )
-        bullet = EnemyBullet(
-            enemy.rect.midbottom, velocity, image, self.game.screen.get_rect(), enemy
-        )
-        self.all_sprites.add(bullet)
-        self.enemy_bullets.add(bullet)
+        self.add_enemy_bullet(enemy.rect.midbottom, velocity, image, enemy)
         enemy.reload()
 
     def update_enemies(self, dt):
@@ -290,11 +291,25 @@ class BossScene(PlayScene):
     def update(self, dt):
         super().update(dt)  # まず親に、いつもの更新をしてもらう
         if self.boss is not None and self.boss.alive():
+            if self.boss.can_fire():
+                self.boss_shoot()
             if not self.player.is_invincible() and pygame.sprite.collide_mask(
                 self.player, self.boss
             ):
                 self.hit_player()
             self.hit_boss()
+
+    def boss_shoot(self):
+        pos = self.boss.gun_pos()  # 左右どちらかの砲の先
+        direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(pos)
+        if direction.length() > 0:
+            velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
+            image = load_image(
+                "aimed_bullet.png",
+                (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
+            )
+            self.add_enemy_bullet(pos, velocity, image, self.boss)
+        self.boss.reload()  # 「撃ったよ」と伝える
 
     def hit_boss(self):
         bullets = pygame.sprite.spritecollide(
