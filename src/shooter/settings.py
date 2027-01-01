@@ -106,3 +106,4 @@ BOSS_WIDTH = 200
 BOSS_HEIGHT = 180
 BOSS_SPEED = 100  # 降りてくる速さ
 BOSS_STOP_Y = 150  # ここまで降りたら止まる（ボスの真ん中の高さ）
+BOSS_HP = 100  # ボスの HP
