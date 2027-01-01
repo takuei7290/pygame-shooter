@@ -16,8 +16,8 @@ from .settings import (
 class Boss(pygame.sprite.Sprite):
     def __init__(self, bounds):
         super().__init__()
-        self.normal_image = load_image("enemy.png", (BOSS_WIDTH, BOSS_HEIGHT))
-        self.flash_image = load_flash_image("enemy.png", (BOSS_WIDTH, BOSS_HEIGHT))
+        self.normal_image = load_image("boss.png", (BOSS_WIDTH, BOSS_HEIGHT))
+        self.flash_image = load_flash_image("boss.png", (BOSS_WIDTH, BOSS_HEIGHT))
         self.image = self.normal_image  # 最初は普通の絵
         self.rect = self.image.get_rect(midbottom=bounds.midtop)  # 画面のすぐ上
         self.pos = pygame.Vector2(self.rect.center)
