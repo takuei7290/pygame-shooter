@@ -12,6 +12,7 @@ from .player import Player
 from .reflected_bullet import ReflectedBullet
 from .settings import (
     BG_COLOR,
+    BOSS_SCORE,
     BULLET_DAMAGE,
     ENEMY_AIMED_BULLET_HEIGHT,
     ENEMY_AIMED_BULLET_SPEED,
@@ -273,6 +274,22 @@ class BossScene(PlayScene):
         if self.warning_timer <= 0 and self.boss is None:
             self.boss = Boss(self.game.screen.get_rect())
             self.all_sprites.add(self.boss)
+
+    def update(self, dt):
+        super().update(dt)  # まず親に、いつもの更新をしてもらう
+        if self.boss is not None and self.boss.alive():
+            self.hit_boss()
+
+    def hit_boss(self):
+        bullets = pygame.sprite.spritecollide(
+            self.boss, self.bullets, True, pygame.sprite.collide_mask
+        )
+        reflected = pygame.sprite.spritecollide(
+            self.boss, self.reflected_bullets, True, pygame.sprite.collide_mask
+        )
+        damage = BULLET_DAMAGE * len(bullets) + REFLECT_DAMAGE * len(reflected)
+        if damage > 0 and self.boss.damage(damage):
+            self.score += BOSS_SCORE
 
     def draw(self, screen):
         super().draw(screen)  # まず親に、いつもの画面を描いてもらう
