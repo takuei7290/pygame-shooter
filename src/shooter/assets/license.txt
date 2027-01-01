@@ -22,3 +22,13 @@ License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Changes: cropped, rotated, recolored, darkened, and made to loop
 
 ###############################################################################
+
+planet.png
+
+Boss background: "Jupiter's Colourful Palette"
+Credit: NASA, ESA, A. Simon (Goddard Space Flight Center), and M.H. Wong (University of California, Berkeley)
+https://esahubble.org/images/heic1914a/
+License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Changes: cut out, reshaped, recolored, darkened, and added shading and a glowing edge
+
+###############################################################################
