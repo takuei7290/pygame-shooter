@@ -100,6 +100,7 @@ POWER_RADIUS = 120  # 強化中のパリィの円の半径
 POWER_TEXT_POS = (10, 100)  # 強化中の残り時間の表示位置（ゲージのバーの下）
 STAGE_TIME = 60  # 道中の長さ（秒）
 STAGE_BG_HEIGHT = 1600  # 道中の背景画像の高さ（画面 2 枚分）
+STAGE_BG_SPEED = 25  # 背景が流れる速さ（1 秒に何ピクセルか）
 WARNING_TIME = 2  # ボスが出る前に WARNING を表示する秒数
 WARNING_FONT_SIZE = 72  # WARNING の文字の大きさ
 WARNING_COLOR = (255, 60, 60)  # WARNING の文字の色（赤）

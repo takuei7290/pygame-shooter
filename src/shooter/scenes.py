@@ -151,6 +151,7 @@ class PlayScene(Scene):
             self.game.change_scene(PauseScene(self.game, self))
 
     def update(self, dt):
+        self.background.update(dt)
         self.update_enemies(dt)
         self.fire_timer -= dt
         if self.player.can_regen():
