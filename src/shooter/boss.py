@@ -1,6 +1,7 @@
 """ボス"""
 
 import math
+import random
 
 import pygame
 
@@ -16,6 +17,8 @@ from .settings import (
     BOSS_MOVE_RANGE,
     BOSS_MOVE_SPEED,
     BOSS_REST_TIME,
+    BOSS_SHAKE,
+    BOSS_SIGN_TIME,
     BOSS_SPEED,
     BOSS_STOP_Y,
     BOSS_WIDTH,
@@ -49,6 +52,8 @@ class Boss(pygame.sprite.Sprite):
             self.center_x + math.sin(self.move_time * BOSS_MOVE_SPEED) * BOSS_MOVE_RANGE
         )
         self.rect.center = self.pos
+        if self.is_signing():
+            self.rect.x += random.randint(-BOSS_SHAKE, BOSS_SHAKE)
         self.flash_timer -= dt
         if self.flash_timer > 0:
             self.image = self.flash_image
@@ -65,6 +70,16 @@ class Boss(pygame.sprite.Sprite):
 
     def can_fire(self):
         return self.attack_timer <= 0  # enemy.py の can_fire と同じ
+
+    def is_signing(self):
+        return self.shots == 0 and self.attack_timer <= BOSS_SIGN_TIME
+
+    def sign_spots(self):
+        if self.attack == "aimed":
+            left = (self.rect.centerx - BOSS_GUN_OFFSET_X, self.rect.bottom)
+            right = (self.rect.centerx + BOSS_GUN_OFFSET_X, self.rect.bottom)
+            return [left, right]
+        return [self.rect.midbottom]
 
     def reload(self):
         if self.attack == "aimed":

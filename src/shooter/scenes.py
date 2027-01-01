@@ -18,6 +18,9 @@ from .settings import (
     BOSS_FAN_ANGLES,
     BOSS_HP,
     BOSS_SCORE,
+    BOSS_SIGN_COLORS,
+    BOSS_SIGN_RADIUS,
+    BOSS_SIGN_TIME,
     BULLET_DAMAGE,
     CLEAR_COLOR,
     CLEAR_FONT_SIZE,
@@ -349,6 +352,13 @@ class BossScene(PlayScene):
             pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
             fill_width = width * self.boss.hp / BOSS_HP  # 幅 × 今の HP ÷ 最大の HP
             pygame.draw.rect(screen, BOSS_BAR_COLOR, (x, y, fill_width, height))
+            if self.boss.is_signing():
+                color = BOSS_SIGN_COLORS[self.boss.attack]
+                radius = BOSS_SIGN_RADIUS * (
+                    1 - self.boss.attack_timer / BOSS_SIGN_TIME
+                )
+                for spot in self.boss.sign_spots():
+                    pygame.draw.circle(screen, color, spot, radius)
 
 
 class GameOverScene(Scene):
