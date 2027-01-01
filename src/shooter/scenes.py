@@ -189,9 +189,11 @@ class PlayScene(Scene):
             if enemy.damage(REFLECT_DAMAGE):
                 self.score += ENEMY_SCORE
         if not self.player.is_invincible():
-            hit_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
+            hit_enemies = pygame.sprite.spritecollide(
+                self.player, self.enemies, True, pygame.sprite.collide_mask
+            )
             hit_bullets = pygame.sprite.spritecollide(
-                self.player, self.enemy_bullets, True
+                self.player, self.enemy_bullets, True, pygame.sprite.collide_mask
             )
             if hit_enemies or hit_bullets:
                 self.hit_player()
@@ -346,7 +348,6 @@ class ClearScene(Scene):
         self.title_font = pygame.font.Font(None, CLEAR_FONT_SIZE)
         self.score_font = pygame.font.Font(None, SCORE_FONT_SIZE)
 
-    # handle_event は GameOverScene と同じ（R でもう一度、ESC で終了）
     def handle_event(self, event):
         if controls.is_retry(event):
             self.game.change_scene(StageScene(self.game))
