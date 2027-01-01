@@ -492,6 +492,31 @@ pygame.sprite.spritecollideany(self.player, self.enemies, pygame.sprite.collide_
 - 四角から画像に差し替えても、判定のコード（`groupcollide` など）は書き直さなくてよい。判定は rect を見ていて、rect は `image.get_rect()` で作り直されるだけだから。ただし画像の周りに透明な余白があると、その余白も四角に含まれ「見た目は離れているのに当たる」ことがある。そのときは上の円・マスクや、rect を縮める方法で調整する
 - シューティングでは、わざと当たり判定を絵より小さくすることも多い（自機がぎりぎりで避けられて気持ちいい）。`rect.inflate(-10, -10)` で上下左右を 5 ずつ縮めた四角が作れる
 
+**指定しなければ四角のまま。** `spritecollide` も `groupcollide` も、最後に `pygame.sprite.collide_mask` を渡した所だけが絵の形になる。2 体だけを調べるときは `collide_mask(a, b)` を直接呼べる（重なっていなければ `None`）。
+
+```python
+pygame.sprite.spritecollide(self.boss, self.bullets, True, pygame.sprite.collide_mask)
+```
+
+このゲームの絵が四角の中で占める割合と、四角なら当たるのに絵は重なっていない位置の割合（2027-01-01 に計算）：
+
+| 絵 | 四角の中で絵がある割合 |
+|---|---|
+| 自機 | 49% |
+| 敵・ボス | 61% |
+| 自機の弾・敵の通常弾 | 96% |
+| 狙い弾 | 45% |
+| 反射弾 | 43% |
+
+| 組み合わせ | 四角だけ当たる位置 |
+|---|---|
+| 自機 と 通常弾 | 27% |
+| 自機 と 狙い弾 | 38% |
+| 自機 と 敵 | 25% |
+| 敵 と 自機の弾 | 18% |
+
+- 自分が当たる判定は、見た目より広いと「当たっていないのに減った」と感じる。敵に当てる判定は、少し広いほうが気持ちよく当たる
+
 ---
 
 ## 当たり判定の関数の使い分け（spritecollideany / spritecollide / groupcollide）
