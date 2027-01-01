@@ -20,6 +20,7 @@ class Game:
         self.screen = pygame.display.set_mode(
             (SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SCALED, vsync=1
         )
+        pygame.key.stop_text_input()  # 文字入力を止める（日本語入力にキーを取られないように）
         self.clock = pygame.time.Clock()
         self.running = True
         self.scene = TitleScene(self)
