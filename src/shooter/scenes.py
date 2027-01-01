@@ -3,6 +3,7 @@
 import pygame
 
 from . import controls
+from .background import Background
 from .boss import Boss
 from .bullet import Bullet
 from .enemy import Enemy
@@ -103,6 +104,7 @@ class PlayScene(Scene):
         self.reflected_bullets = pygame.sprite.Group()
         self.fire_timer = 0
         self.score = 0
+        self.background = Background()
 
     def shoot(self):
         bullet = Bullet(self.player.rect.midtop)
@@ -149,6 +151,7 @@ class PlayScene(Scene):
             self.game.change_scene(PauseScene(self.game, self))
 
     def update(self, dt):
+        self.background.update(dt)
         self.update_enemies(dt)
         self.fire_timer -= dt
         if self.player.can_regen():
@@ -204,7 +207,7 @@ class PlayScene(Scene):
                 self.hit_player()
 
     def draw(self, screen):
-        screen.fill(BG_COLOR)
+        self.background.draw(screen)
         self.all_sprites.draw(screen)
         score_image = self.font.render(f"SCORE: {self.score}", True, SCORE_COLOR)
         screen.blit(score_image, SCORE_POS)
@@ -281,6 +284,7 @@ class BossScene(PlayScene):
         self.bullets = stage_scene.bullets  # 飛んでいる自機の弾
         self.reflected_bullets = stage_scene.reflected_bullets  # 飛んでいる反射弾
         self.score = stage_scene.score
+        self.background = stage_scene.background
         self.fire_timer = stage_scene.fire_timer  # 次に撃てるまでの時間
         self.warning_timer = WARNING_TIME  # WARNING を表示する残り秒数
         self.warning_font = pygame.font.Font(None, WARNING_FONT_SIZE)
