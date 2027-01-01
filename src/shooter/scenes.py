@@ -12,6 +12,10 @@ from .player import Player
 from .reflected_bullet import ReflectedBullet
 from .settings import (
     BG_COLOR,
+    BOSS_BAR_COLOR,
+    BOSS_BAR_POS,
+    BOSS_BAR_SIZE,
+    BOSS_HP,
     BOSS_SCORE,
     BULLET_DAMAGE,
     ENEMY_AIMED_BULLET_HEIGHT,
@@ -304,6 +308,12 @@ class BossScene(PlayScene):
             text = self.warning_font.render("WARNING", True, WARNING_COLOR)
             text_rect = text.get_rect(center=screen.get_rect().center)
             screen.blit(text, text_rect)
+        if self.boss is not None and self.boss.alive():
+            x, y = BOSS_BAR_POS
+            width, height = BOSS_BAR_SIZE
+            pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
+            fill_width = width * self.boss.hp / BOSS_HP  # 幅 × 今の HP ÷ 最大の HP
+            pygame.draw.rect(screen, BOSS_BAR_COLOR, (x, y, fill_width, height))
 
 
 class GameOverScene(Scene):

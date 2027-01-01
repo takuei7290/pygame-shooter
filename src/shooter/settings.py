@@ -108,3 +108,6 @@ BOSS_SPEED = 100  # 降りてくる速さ
 BOSS_STOP_Y = 150  # ここまで降りたら止まる（ボスの真ん中の高さ）
 BOSS_HP = 100  # ボスの HP
 BOSS_SCORE = 3000  # ボスを倒したときのスコア
+BOSS_BAR_POS = (200, 15)  # ボスの HP バーの左上（SCORE の右）
+BOSS_BAR_SIZE = (390, 12)  # バーの幅と高さ
+BOSS_BAR_COLOR = (230, 60, 60)  # 残っている HP の色（赤）
