@@ -6,6 +6,8 @@ import pygame
 
 from .image import load_image
 from .settings import (
+    BOSS_BG_SLOWDOWN,
+    BOSS_BG_SPEED,
     PLANET_APPROACH,
     PLANET_SIZE,
     PLANET_SPEED,
@@ -21,6 +23,26 @@ from .settings import (
     STAR_LIGHT,
     STAR_SPEED,
 )
+
+
+class Nebula:
+    def __init__(self):
+        self.image = load_image("stage_bg.png", (SCREEN_WIDTH, STAGE_BG_HEIGHT))
+        self.y = 0
+        self.speed = STAGE_BG_SPEED  # 今の速さ。最初は道中の速さ
+
+    def update(self, dt):
+        self.y += self.speed * dt  # 定数ではなく、覚えている速さを使う
+        self.y %= STAGE_BG_HEIGHT
+
+    def slow_down(self, dt):
+        # 目標の速さとの差を、少しずつ縮める
+        self.speed += (BOSS_BG_SPEED - self.speed) * BOSS_BG_SLOWDOWN * dt
+
+    def draw(self, screen):
+        screen.blit(self.image, (0, self.y))
+        # 1 枚目のすぐ上にもう 1 枚
+        screen.blit(self.image, (0, self.y - STAGE_BG_HEIGHT))
 
 
 class Star:
@@ -57,8 +79,7 @@ class Planet:
 
 class Background:
     def __init__(self):
-        self.image = load_image("stage_bg.png", (SCREEN_WIDTH, STAGE_BG_HEIGHT))
-        self.y = 0
+        self.nebula = Nebula()
         self.stars = [Star() for _ in range(STAR_COUNT)]
         self.planet = None
 
@@ -66,16 +87,15 @@ class Background:
         self.planet = Planet()  # 惑星を作って持つ
 
     def update(self, dt):
-        self.y += STAGE_BG_SPEED * dt
-        self.y %= STAGE_BG_HEIGHT
+        self.nebula.update(dt)
         for star in self.stars:
             star.update(dt)
         if self.planet is not None:
             self.planet.update(dt)
+            self.nebula.slow_down(dt)  # 惑星に着くので、星雲も遅くする
 
     def draw(self, screen):
-        screen.blit(self.image, (0, self.y))
-        screen.blit(self.image, (0, self.y - STAGE_BG_HEIGHT))
+        self.nebula.draw(screen)
         if self.planet is not None:
             self.planet.draw(screen)
         for star in self.stars:
