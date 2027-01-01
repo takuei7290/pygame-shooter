@@ -12,7 +12,15 @@ from .player import Player
 from .reflected_bullet import ReflectedBullet
 from .settings import (
     BG_COLOR,
+    BOSS_BAR_COLOR,
+    BOSS_BAR_POS,
+    BOSS_BAR_SIZE,
+    BOSS_HP,
+    BOSS_SCORE,
     BULLET_DAMAGE,
+    CLEAR_COLOR,
+    CLEAR_FONT_SIZE,
+    CLEAR_SCORE_OFFSET_Y,
     ENEMY_AIMED_BULLET_HEIGHT,
     ENEMY_AIMED_BULLET_SPEED,
     ENEMY_AIMED_BULLET_WIDTH,
@@ -122,6 +130,11 @@ class PlayScene(Scene):
     def update_enemies(self, dt):
         pass
 
+    def hit_player(self):
+        self.player.hit()
+        if self.player.lives <= 0:
+            self.game.change_scene(GameOverScene(self.game, self))
+
     def handle_event(self, event):
         if controls.is_parry(event):
             self.player.try_parry()
@@ -176,14 +189,14 @@ class PlayScene(Scene):
             if enemy.damage(REFLECT_DAMAGE):
                 self.score += ENEMY_SCORE
         if not self.player.is_invincible():
-            hit_enemies = pygame.sprite.spritecollide(self.player, self.enemies, True)
+            hit_enemies = pygame.sprite.spritecollide(
+                self.player, self.enemies, True, pygame.sprite.collide_mask
+            )
             hit_bullets = pygame.sprite.spritecollide(
-                self.player, self.enemy_bullets, True
+                self.player, self.enemy_bullets, True, pygame.sprite.collide_mask
             )
             if hit_enemies or hit_bullets:
-                self.player.hit()
-                if self.player.lives <= 0:
-                    self.game.change_scene(GameOverScene(self.game, self))
+                self.hit_player()
 
     def draw(self, screen):
         screen.fill(BG_COLOR)
@@ -274,12 +287,39 @@ class BossScene(PlayScene):
             self.boss = Boss(self.game.screen.get_rect())
             self.all_sprites.add(self.boss)
 
+    def update(self, dt):
+        super().update(dt)  # まず親に、いつもの更新をしてもらう
+        if self.boss is not None and self.boss.alive():
+            if not self.player.is_invincible() and pygame.sprite.collide_mask(
+                self.player, self.boss
+            ):
+                self.hit_player()
+            self.hit_boss()
+
+    def hit_boss(self):
+        bullets = pygame.sprite.spritecollide(
+            self.boss, self.bullets, True, pygame.sprite.collide_mask
+        )
+        reflected = pygame.sprite.spritecollide(
+            self.boss, self.reflected_bullets, True, pygame.sprite.collide_mask
+        )
+        damage = BULLET_DAMAGE * len(bullets) + REFLECT_DAMAGE * len(reflected)
+        if damage > 0 and self.boss.damage(damage):
+            self.score += BOSS_SCORE
+            self.game.change_scene(ClearScene(self.game, self))
+
     def draw(self, screen):
         super().draw(screen)  # まず親に、いつもの画面を描いてもらう
         if self.warning_timer > 0:
             text = self.warning_font.render("WARNING", True, WARNING_COLOR)
             text_rect = text.get_rect(center=screen.get_rect().center)
             screen.blit(text, text_rect)
+        if self.boss is not None and self.boss.alive():
+            x, y = BOSS_BAR_POS
+            width, height = BOSS_BAR_SIZE
+            pygame.draw.rect(screen, ENERGY_BAR_BG_COLOR, (x, y, width, height))
+            fill_width = width * self.boss.hp / BOSS_HP  # 幅 × 今の HP ÷ 最大の HP
+            pygame.draw.rect(screen, BOSS_BAR_COLOR, (x, y, fill_width, height))
 
 
 class GameOverScene(Scene):
@@ -299,6 +339,33 @@ class GameOverScene(Scene):
         text = self.font.render("GAME OVER", True, GAME_OVER_COLOR)
         text_rect = text.get_rect(center=screen.get_rect().center)
         screen.blit(text, text_rect)
+
+
+class ClearScene(Scene):
+    def __init__(self, game, play_scene):
+        super().__init__(game)
+        self.play_scene = play_scene
+        self.title_font = pygame.font.Font(None, CLEAR_FONT_SIZE)
+        self.score_font = pygame.font.Font(None, SCORE_FONT_SIZE)
+
+    def handle_event(self, event):
+        if controls.is_retry(event):
+            self.game.change_scene(StageScene(self.game))
+        elif controls.is_quit(event):
+            self.game.quit()
+
+    def draw(self, screen):
+        self.play_scene.draw(screen)  # 止まった画面を先に描く
+        center_x, center_y = screen.get_rect().center
+
+        title = self.title_font.render("GAME CLEAR", True, CLEAR_COLOR)
+        screen.blit(title, title.get_rect(center=(center_x, center_y)))
+
+        score = self.score_font.render(
+            f"SCORE: {self.play_scene.score}", True, SCORE_COLOR
+        )
+        score_rect = score.get_rect(center=(center_x, center_y + CLEAR_SCORE_OFFSET_Y))
+        screen.blit(score, score_rect)
 
 
 MENU_ITEMS = ["CONTINUE", "RETRY", "TITLE", "QUIT"]
