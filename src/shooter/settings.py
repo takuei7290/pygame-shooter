@@ -111,3 +111,6 @@ BOSS_SCORE = 3000  # ボスを倒したときのスコア
 BOSS_BAR_POS = (200, 15)  # ボスの HP バーの左上（SCORE の右）
 BOSS_BAR_SIZE = (390, 12)  # バーの幅と高さ
 BOSS_BAR_COLOR = (230, 60, 60)  # 残っている HP の色（赤）
+CLEAR_FONT_SIZE = 72  # GAME CLEAR の文字の大きさ
+CLEAR_COLOR = (255, 220, 80)  # GAME CLEAR の文字の色（金色）
+CLEAR_SCORE_OFFSET_Y = 60  # スコアを GAME CLEAR からどれだけ下に置くか

@@ -18,6 +18,9 @@ from .settings import (
     BOSS_HP,
     BOSS_SCORE,
     BULLET_DAMAGE,
+    CLEAR_COLOR,
+    CLEAR_FONT_SIZE,
+    CLEAR_SCORE_OFFSET_Y,
     ENEMY_AIMED_BULLET_HEIGHT,
     ENEMY_AIMED_BULLET_SPEED,
     ENEMY_AIMED_BULLET_WIDTH,
@@ -301,6 +304,7 @@ class BossScene(PlayScene):
         damage = BULLET_DAMAGE * len(bullets) + REFLECT_DAMAGE * len(reflected)
         if damage > 0 and self.boss.damage(damage):
             self.score += BOSS_SCORE
+            self.game.change_scene(ClearScene(self.game, self))
 
     def draw(self, screen):
         super().draw(screen)  # まず親に、いつもの画面を描いてもらう
@@ -333,6 +337,34 @@ class GameOverScene(Scene):
         text = self.font.render("GAME OVER", True, GAME_OVER_COLOR)
         text_rect = text.get_rect(center=screen.get_rect().center)
         screen.blit(text, text_rect)
+
+
+class ClearScene(Scene):
+    def __init__(self, game, play_scene):
+        super().__init__(game)
+        self.play_scene = play_scene
+        self.title_font = pygame.font.Font(None, CLEAR_FONT_SIZE)
+        self.score_font = pygame.font.Font(None, SCORE_FONT_SIZE)
+
+    # handle_event は GameOverScene と同じ（R でもう一度、ESC で終了）
+    def handle_event(self, event):
+        if controls.is_retry(event):
+            self.game.change_scene(StageScene(self.game))
+        elif controls.is_quit(event):
+            self.game.quit()
+
+    def draw(self, screen):
+        self.play_scene.draw(screen)  # 止まった画面を先に描く
+        center_x, center_y = screen.get_rect().center
+
+        title = self.title_font.render("GAME CLEAR", True, CLEAR_COLOR)
+        screen.blit(title, title.get_rect(center=(center_x, center_y)))
+
+        score = self.score_font.render(
+            f"SCORE: {self.play_scene.score}", True, SCORE_COLOR
+        )
+        score_rect = score.get_rect(center=(center_x, center_y + CLEAR_SCORE_OFFSET_Y))
+        screen.blit(score, score_rect)
 
 
 MENU_ITEMS = ["CONTINUE", "RETRY", "TITLE", "QUIT"]
