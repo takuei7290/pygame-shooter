@@ -15,6 +15,7 @@ from .settings import (
     BOSS_BAR_COLOR,
     BOSS_BAR_POS,
     BOSS_BAR_SIZE,
+    BOSS_FAN_ANGLES,
     BOSS_HP,
     BOSS_SCORE,
     BULLET_DAMAGE,
@@ -292,7 +293,10 @@ class BossScene(PlayScene):
         super().update(dt)  # まず親に、いつもの更新をしてもらう
         if self.boss is not None and self.boss.alive():
             if self.boss.can_fire():
-                self.boss_shoot()
+                if self.boss.attack == "aimed":
+                    self.boss_shoot()
+                else:
+                    self.boss_shoot_fan()
             if not self.player.is_invincible() and pygame.sprite.collide_mask(
                 self.player, self.boss
             ):
@@ -309,6 +313,16 @@ class BossScene(PlayScene):
                 (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
             )
             self.add_enemy_bullet(pos, velocity, image, self.boss)
+        self.boss.reload()  # 「撃ったよ」と伝える
+
+    def boss_shoot_fan(self):
+        image = load_image(
+            "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
+        )
+        for angle in BOSS_FAN_ANGLES:
+            velocity = pygame.Vector2(0, ENEMY_BULLET_SPEED).rotate(angle)
+            turned = pygame.transform.rotate(image, -angle)  # 弾の絵も飛ぶ向きに傾ける
+            self.add_enemy_bullet(self.boss.rect.midbottom, velocity, turned, self.boss)
         self.boss.reload()  # 「撃ったよ」と伝える
 
     def hit_boss(self):

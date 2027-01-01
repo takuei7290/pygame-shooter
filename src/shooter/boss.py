@@ -8,6 +8,8 @@ from .image import load_flash_image, load_image
 from .settings import (
     BOSS_AIMED_COUNT,
     BOSS_AIMED_INTERVAL,
+    BOSS_FAN_COUNT,
+    BOSS_FAN_INTERVAL,
     BOSS_GUN_OFFSET_X,
     BOSS_HEIGHT,
     BOSS_HP,
@@ -35,6 +37,7 @@ class Boss(pygame.sprite.Sprite):
         self.move_time = 0  # 動き始めてからの秒数
         self.attack_timer = BOSS_REST_TIME  # 次に撃てるまでの時間
         self.shots = 0  # 今の攻撃で撃った数
+        self.attack = "aimed"  # 今の攻撃（"aimed" か "fan"）
 
     def update(self, dt):
         self.pos.y += BOSS_SPEED * dt
@@ -64,12 +67,17 @@ class Boss(pygame.sprite.Sprite):
         return self.attack_timer <= 0  # enemy.py の can_fire と同じ
 
     def reload(self):
+        if self.attack == "aimed":
+            count, interval, next_attack = BOSS_AIMED_COUNT, BOSS_AIMED_INTERVAL, "fan"
+        else:
+            count, interval, next_attack = BOSS_FAN_COUNT, BOSS_FAN_INTERVAL, "aimed"
         self.shots += 1
-        if self.shots >= BOSS_AIMED_COUNT:  # 決めた数を撃ち終わった？
+        if self.shots >= count:  # 決めた数を撃ち終わった？
             self.shots = 0  # 次のために数え直す
             self.attack_timer = BOSS_REST_TIME  # 長い休み
+            self.attack = next_attack  # 次の攻撃に切り替える
         else:
-            self.attack_timer = BOSS_AIMED_INTERVAL  # 次の 1 発までの短い間
+            self.attack_timer = interval  # 次の 1 発までの短い間
 
     def gun_pos(self):
         if self.shots % 2 == 0:  # 偶数なら左の砲
