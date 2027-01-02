@@ -294,7 +294,7 @@ class BossScene(PlayScene):
     def update_enemies(self, dt):
         self.warning_timer -= dt
         if self.warning_timer <= 0 and self.boss is None:
-            self.boss = Boss(self.game.screen.get_rect())
+            self.boss = Boss(self.game.screen.get_rect(), self.player)
             self.all_sprites.add(self.boss)
 
     def update(self, dt):
