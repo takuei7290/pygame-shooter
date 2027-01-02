@@ -1,7 +1,6 @@
 """ボス"""
 
 import math
-import random
 
 import pygame
 
@@ -22,8 +21,16 @@ from .settings import (
     BOSS_HP,
     BOSS_MOVE_RANGE,
     BOSS_MOVE_SPEED,
+    BOSS_NECK_LENGTH,
+    BOSS_NECK_PULL,
+    BOSS_NECK_PUSH,
+    BOSS_NECK_Y,
+    BOSS_PULL_SPEED,
+    BOSS_PULL_TIME,
+    BOSS_PUSH_SPEED,
+    BOSS_PUSH_TIME,
     BOSS_REST_TIME,
-    BOSS_SHAKE,
+    BOSS_RETURN_SPEED,
     BOSS_SIGN_TIME,
     BOSS_SPEED,
     BOSS_STOP_Y,
@@ -45,6 +52,7 @@ class Boss(pygame.sprite.Sprite):
             for i in range(BOSS_HEAD_COUNT)
         ]  # 首の絵（0 番が一番左、真ん中が正面）
         self.head_angle = 0
+        self.neck_push = 0
         self.image = self.dragon_image()
         self.rect = self.image.get_rect(midbottom=bounds.midtop)  # 画面のすぐ上
         self.pos = pygame.Vector2(self.rect.center)
@@ -67,17 +75,25 @@ class Boss(pygame.sprite.Sprite):
             self.center_x + math.sin(self.move_time * BOSS_MOVE_SPEED) * BOSS_MOVE_RANGE
         )
         self.rect.center = self.pos
-        if self.is_signing():
-            self.rect.x += random.randint(-BOSS_SHAKE, BOSS_SHAKE)
         self.flash_timer -= dt
         self.flap_time += dt
         rest = (
             self.player_angle() - self.head_angle
         )  # 残りの角度（向きたい角度 − 今の角度）
         self.head_angle += rest * BOSS_HEAD_FOLLOW * dt  # 残りが大きいほど速く近づく
+        self.move_neck(dt)  # 首を伸び縮みさせる
         self.image = self.dragon_image()  # まず今の姿を作る
         if self.flash_timer > 0:
             self.image = make_flash_image(self.image)  # その絵を白くする
+
+    def move_neck(self, dt):
+        if self.attack_timer < BOSS_PUSH_TIME:  # 撃つ直前：伸ばす
+            goal, speed = BOSS_NECK_PUSH[self.attack], BOSS_PUSH_SPEED
+        elif self.attack_timer < BOSS_PULL_TIME:  # その前：縮めてためる
+            goal, speed = BOSS_NECK_PULL[self.attack], BOSS_PULL_SPEED
+        else:  # ふだん：元の長さへ戻る
+            goal, speed = 0, BOSS_RETURN_SPEED
+        self.neck_push += (goal - self.neck_push) * min(1, speed * dt)
 
     def player_angle(self):
         direction = (
@@ -99,7 +115,10 @@ class Boss(pygame.sprite.Sprite):
 
     def dragon_image(self):
         image = self.body_image().copy()  # 体の絵を写し取る
-        image.blit(self.head_image(), (0, 0))  # その上に首を重ねる
+        shift = pygame.Vector2(0, self.neck_push).rotate(
+            -self.head_angle
+        )  # 首をずらす分
+        image.blit(self.head_image(), shift)  # ずらして首を重ねる
         return image
 
     def damage(self, amount):
@@ -122,7 +141,7 @@ class Boss(pygame.sprite.Sprite):
             left = (self.rect.centerx - BOSS_GUN_OFFSET_X, y)
             right = (self.rect.centerx + BOSS_GUN_OFFSET_X, y)
             return [left, right]
-        return [self.rect.midbottom]
+        return [self.mouth_pos()]
 
     def reload(self):
         if self.attack == "aimed":
@@ -143,3 +162,10 @@ class Boss(pygame.sprite.Sprite):
         else:  # 奇数なら右の手
             x = self.rect.centerx + BOSS_GUN_OFFSET_X
         return (x, self.rect.bottom - BOSS_GUN_OFFSET_Y)
+
+    def mouth_pos(self):
+        neck = pygame.Vector2(self.rect.center) + (0, BOSS_NECK_Y)  # 首の付け根
+        head = pygame.Vector2(0, BOSS_NECK_LENGTH + self.neck_push).rotate(
+            -self.head_angle
+        )  # 付け根から口への矢印
+        return neck + head

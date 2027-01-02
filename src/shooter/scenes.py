@@ -328,9 +328,13 @@ class BossScene(PlayScene):
             "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
         )
         for angle in BOSS_FAN_ANGLES:
-            velocity = pygame.Vector2(0, ENEMY_BULLET_SPEED).rotate(angle)
-            turned = pygame.transform.rotate(image, -angle)  # 弾の絵も飛ぶ向きに傾ける
-            self.add_enemy_bullet(self.boss.rect.midbottom, velocity, turned, self.boss)
+            turn = angle - self.boss.head_angle
+            velocity = pygame.Vector2(0, ENEMY_BULLET_SPEED).rotate(turn)
+            turned = pygame.transform.rotate(image, -turn)  # 弾の絵も飛ぶ向きに傾ける
+            pos = self.boss.mouth_pos() + velocity.normalize() * (
+                ENEMY_BULLET_HEIGHT / 2
+            )
+            self.add_enemy_bullet(pos, velocity, turned, self.boss)
         self.boss.reload()  # 「撃ったよ」と伝える
 
     def hit_boss(self):
