@@ -12,6 +12,7 @@ from .settings import (
     BOSS_FAN_COUNT,
     BOSS_FAN_INTERVAL,
     BOSS_GUN_OFFSET_X,
+    BOSS_GUN_OFFSET_Y,
     BOSS_HEIGHT,
     BOSS_HP,
     BOSS_MOVE_RANGE,
@@ -76,8 +77,9 @@ class Boss(pygame.sprite.Sprite):
 
     def sign_spots(self):
         if self.attack == "aimed":
-            left = (self.rect.centerx - BOSS_GUN_OFFSET_X, self.rect.bottom)
-            right = (self.rect.centerx + BOSS_GUN_OFFSET_X, self.rect.bottom)
+            y = self.rect.bottom - BOSS_GUN_OFFSET_Y
+            left = (self.rect.centerx - BOSS_GUN_OFFSET_X, y)
+            right = (self.rect.centerx + BOSS_GUN_OFFSET_X, y)
             return [left, right]
         return [self.rect.midbottom]
 
@@ -95,8 +97,8 @@ class Boss(pygame.sprite.Sprite):
             self.attack_timer = interval  # 次の 1 発までの短い間
 
     def gun_pos(self):
-        if self.shots % 2 == 0:  # 偶数なら左の砲
+        if self.shots % 2 == 0:  # 偶数なら左の手
             x = self.rect.centerx - BOSS_GUN_OFFSET_X
-        else:  # 奇数なら右の砲
+        else:  # 奇数なら右の手
             x = self.rect.centerx + BOSS_GUN_OFFSET_X
-        return (x, self.rect.bottom)
+        return (x, self.rect.bottom - BOSS_GUN_OFFSET_Y)

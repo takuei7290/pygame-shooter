@@ -312,7 +312,7 @@ class BossScene(PlayScene):
             self.hit_boss()
 
     def boss_shoot(self):
-        pos = self.boss.gun_pos()  # 左右どちらかの砲の先
+        pos = self.boss.gun_pos()  # 左右どちらかの手の先
         direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(pos)
         if direction.length() > 0:
             velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
