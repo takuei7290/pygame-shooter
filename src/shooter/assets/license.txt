@@ -33,7 +33,7 @@ Changes: cut out, reshaped, recolored, darkened, and added shading and a glowing
 
 ###############################################################################
 
-player.png, enemy.png, boss.png
+player.png, boss_body_0.png - boss_body_15.png, boss_head_0.png - boss_head_20.png, enemy_body_0.png - enemy_body_15.png, enemy_head_0.png - enemy_head_12.png
 
 Original work made for this game (3D models rendered with Blender)
 

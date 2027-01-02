@@ -122,16 +122,14 @@ class PlayScene(Scene):
             "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
         )
         if enemy.aimed:
-            direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(
-                enemy.rect.center
-            )
+            direction = pygame.Vector2(self.player.rect.center) - enemy.mouth_pos()
             if direction.length() > 0:
                 velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
                 image = load_image(
                     "aimed_bullet.png",
                     (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
                 )
-        self.add_enemy_bullet(enemy.rect.midbottom, velocity, image, enemy)
+        self.add_enemy_bullet(enemy.mouth_pos(), velocity, image, enemy)
         enemy.reload()
 
     def update_enemies(self, dt):
@@ -248,7 +246,7 @@ class StageScene(PlayScene):
         self.stage_timer = 0
 
     def spawn_enemy(self):
-        enemy = Enemy(self.game.screen.get_rect())
+        enemy = Enemy(self.game.screen.get_rect(), self.player)
         self.all_sprites.add(enemy)
         self.enemies.add(enemy)
 
@@ -294,7 +292,7 @@ class BossScene(PlayScene):
     def update_enemies(self, dt):
         self.warning_timer -= dt
         if self.warning_timer <= 0 and self.boss is None:
-            self.boss = Boss(self.game.screen.get_rect())
+            self.boss = Boss(self.game.screen.get_rect(), self.player)
             self.all_sprites.add(self.boss)
 
     def update(self, dt):
@@ -328,9 +326,13 @@ class BossScene(PlayScene):
             "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
         )
         for angle in BOSS_FAN_ANGLES:
-            velocity = pygame.Vector2(0, ENEMY_BULLET_SPEED).rotate(angle)
-            turned = pygame.transform.rotate(image, -angle)  # 弾の絵も飛ぶ向きに傾ける
-            self.add_enemy_bullet(self.boss.rect.midbottom, velocity, turned, self.boss)
+            turn = angle - self.boss.head_angle
+            velocity = pygame.Vector2(0, ENEMY_BULLET_SPEED).rotate(turn)
+            turned = pygame.transform.rotate(image, -turn)  # 弾の絵も飛ぶ向きに傾ける
+            pos = self.boss.mouth_pos() + velocity.normalize() * (
+                ENEMY_BULLET_HEIGHT / 2
+            )
+            self.add_enemy_bullet(pos, velocity, turned, self.boss)
         self.boss.reload()  # 「撃ったよ」と伝える
 
     def hit_boss(self):
