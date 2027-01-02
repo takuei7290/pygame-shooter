@@ -122,16 +122,14 @@ class PlayScene(Scene):
             "enemy_bullet.png", (ENEMY_BULLET_WIDTH, ENEMY_BULLET_HEIGHT)
         )
         if enemy.aimed:
-            direction = pygame.Vector2(self.player.rect.center) - pygame.Vector2(
-                enemy.rect.center
-            )
+            direction = pygame.Vector2(self.player.rect.center) - enemy.mouth_pos()
             if direction.length() > 0:
                 velocity = direction.normalize() * ENEMY_AIMED_BULLET_SPEED
                 image = load_image(
                     "aimed_bullet.png",
                     (ENEMY_AIMED_BULLET_WIDTH, ENEMY_AIMED_BULLET_HEIGHT),
                 )
-        self.add_enemy_bullet(enemy.rect.midbottom, velocity, image, enemy)
+        self.add_enemy_bullet(enemy.mouth_pos(), velocity, image, enemy)
         enemy.reload()
 
     def update_enemies(self, dt):
@@ -248,7 +246,7 @@ class StageScene(PlayScene):
         self.stage_timer = 0
 
     def spawn_enemy(self):
-        enemy = Enemy(self.game.screen.get_rect())
+        enemy = Enemy(self.game.screen.get_rect(), self.player)
         self.all_sprites.add(enemy)
         self.enemies.add(enemy)
 
