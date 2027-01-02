@@ -32,3 +32,9 @@ License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Changes: cut out, reshaped, recolored, darkened, and added shading and a glowing edge
 
 ###############################################################################
+
+player.png, enemy.png, boss.png
+
+Original work made for this game (3D models rendered with Blender)
+
+###############################################################################
